@@ -42,6 +42,75 @@ $('test-sfx').addEventListener('click', () => {
   catch (_) { status.textContent = '浏览器未能播放，请检查媒体音量和网站声音权限。'; }
 });
 $('output-stage').addEventListener('click', () => manager.setAudioOutput('stage'));
+const scene6Index = scenes.findIndex(scene => scene.id === 'crowd-scene');
+let exportRecorder = null, exportStream = null, exportChunks = [], exportRunId = null;
+function setExportStatus(message) { $('export-status').textContent = message; }
+function finishScene6Export(message = '') {
+  if (message) setExportStatus(message);
+  if (exportRecorder && exportRecorder.state !== 'inactive') exportRecorder.stop();
+}
+$('export-scene6').addEventListener('click', async () => {
+  if (exportRecorder && exportRecorder.state !== 'inactive') return;
+  if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === 'undefined') {
+    setExportStatus('此浏览器不支持舞台录制。请使用最新版 Chrome、Edge 或 Safari。'); return;
+  }
+  $('export-scene6').disabled = true;
+  setExportStatus('请在分享窗口选择舞台标签页，并勾选「分享标签页音频」。');
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: { ideal: 30, max: 30 } }, audio: true
+    });
+    exportStream = stream;
+    if (!stream.getVideoTracks().length) throw new Error('没有取得舞台画面，请重新选择要分享的标签页。');
+    if (!stream.getAudioTracks().length) {
+      stream.getTracks().forEach(track => track.stop());
+      throw new Error('没有取得标签页声音。请重新录制，并在分享窗口开启「分享标签页音频」。');
+    }
+    const mimeTypes = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4',
+      'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
+    ];
+    const mimeType = mimeTypes.find(type => MediaRecorder.isTypeSupported?.(type));
+    const options = { videoBitsPerSecond: 6000000, audioBitsPerSecond: 192000 };
+    if (mimeType) options.mimeType = mimeType;
+    const recorder = new MediaRecorder(stream, options);
+    exportStream = stream; exportRecorder = recorder; exportChunks = [];
+    recorder.ondataavailable = event => { if (event.data?.size) exportChunks.push(event.data); };
+    recorder.onerror = event => setExportStatus(`录制发生错误：${event.error?.message || '未知错误'}。`);
+    recorder.onstop = () => {
+      const actualType = recorder.mimeType || exportChunks[0]?.type || 'video/webm';
+      const blob = new Blob(exportChunks, { type: actualType });
+      const extension = actualType.includes('mp4') ? 'mp4' : 'webm';
+      if (blob.size) {
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href = url; link.download = `alone-in-christmas-scene-06-${new Date().toISOString().replace(/[:.]/g, '-')}.${extension}`;
+        document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        setExportStatus(`录制已下载（${extension.toUpperCase()}，${(blob.size / 1024 / 1024).toFixed(1)} MB）。`);
+      } else setExportStatus('没有录到视频数据，请重试并确认已分享舞台标签页。');
+      exportStream?.getTracks().forEach(track => track.stop());
+      exportRecorder = null; exportStream = null; exportChunks = []; exportRunId = null;
+      $('export-scene6').disabled = false; $('stop-export-scene6').disabled = true;
+    };
+    stream.getVideoTracks()[0].addEventListener('ended', () => finishScene6Export('舞台分享已结束，正在准备下载…'), { once: true });
+    recorder.start(1000);
+    manager.setAudioOutput('stage');
+    manager.go(scene6Index);
+    exportRunId = state.runId;
+    $('stop-export-scene6').disabled = false;
+    const format = mimeType?.includes('mp4') ? 'MP4' : 'WebM（此浏览器不支持原生 MP4 录制）';
+    setExportStatus(`正在录制第六幕（${format}）。请保持舞台标签页分享开启；场景播放完成后会自动下载。`);
+  } catch (error) {
+    if (exportRecorder && exportRecorder.state !== 'inactive') {
+      exportRecorder.onstop = null;
+      try { exportRecorder.stop(); } catch (_) {}
+    }
+    exportStream?.getTracks().forEach(track => track.stop());
+    exportRecorder = null; exportStream = null; exportChunks = []; exportRunId = null;
+    $('export-scene6').disabled = false; $('stop-export-scene6').disabled = true;
+    setExportStatus(error.name === 'NotAllowedError' ? '已取消分享。请按「选择舞台窗口并录制」重新开始。' : (error.message || '无法开始录制，请重试。'));
+  }
+});
+$('stop-export-scene6').addEventListener('click', () => finishScene6Export('正在停止录制并准备下载…'));
 $('output-operator').addEventListener('click', () => {
   manager.setAudioOutput('operator');
   // resume() 必须直接在用户点击时调用，不能等到动画帧。
@@ -103,6 +172,10 @@ function render() {
   $('cue-act').textContent = selected?.act || ''; $('scene-description').textContent = selected?.description || ''; $('operator-cue').textContent = selected?.cue || ''; $('audio-cue').textContent = selected?.audio?.summary || '';
   $('scene-length').textContent = `约 ${selected?.duration || 0} 秒`; $('cue-select').value = scene ? String(state.index) : '-1';
   document.querySelectorAll('.scene-item').forEach((el, i) => { el.style.opacity = state.index === i || (state.index === -1 && i === 0) ? '1' : '.55'; });
+  if (exportRecorder?.state === 'recording') {
+    if (state.index !== scene6Index || state.runId !== exportRunId) finishScene6Export('场景已切换，正在停止录制并准备下载…');
+    else if (state.playing && elapsed(state) >= (scene?.duration || 103) + .75) finishScene6Export('第六幕播放完成，正在停止录制并准备下载…');
+  }
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
