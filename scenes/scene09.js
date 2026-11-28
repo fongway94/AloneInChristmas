@@ -10,7 +10,7 @@ export default [
     audio: { music: null, volume: 1, effects: [
       tts('assets/audio/voice-scene09-start.mp3', 2),
       recording(13, 6),
-      recording(14, 11),
+      recording(14, 8.94),
       tts('assets/audio/voice-scene09-invite.mp3', 15),
       recording(15, 20)
     ] },
