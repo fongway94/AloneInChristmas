@@ -1,5 +1,6 @@
 const street = 'assets/images/penang-street-local.png';
-const recording = (n, at, volume = 5) => ({ src: `Music/Christmas Recording ${n}.mp4`, at, volume, kind: 'voice' });
+const revisedRecordings = new Set([1, 3, 5, 8]);
+const recording = (n, at, volume = 5) => ({ src: `Music/Christmas Recording ${n}${revisedRecordings.has(n) ? ' Revised' : ''}.mp4`, at, volume, kind: 'voice' });
 const base = { act: '第六幕：人群中的孤独', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
   { ...base, id: 'crowd-scene', type: 'room', title: '热闹的人群', subtitle: '三组人依序出场', duration: 103, background: 'assets/images/penang-festive-local.png', warmth: .15, caption: '原来最深的孤独，不是身边没有人，而是在人群之中，仍然觉得自己孤单。', captionAt: 87,
