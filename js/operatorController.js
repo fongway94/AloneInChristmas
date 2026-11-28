@@ -49,6 +49,13 @@ function finishScene6Export(message = '') {
   if (message) setExportStatus(message);
   if (exportRecorder && exportRecorder.state !== 'inactive') exportRecorder.stop();
 }
+if (!window.isSecureContext) {
+  $('export-scene6').disabled = true;
+  setExportStatus('录制功能需要 HTTPS 安全页面；请从 GitHub Pages 的 https 链接打开。');
+} else if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === 'undefined') {
+  $('export-scene6').disabled = true;
+  setExportStatus('此浏览器或设备不支持屏幕录制。请使用电脑上的最新版 Chrome 或 Edge。');
+}
 $('export-scene6').addEventListener('click', async () => {
   if (exportRecorder && exportRecorder.state !== 'inactive') return;
   if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === 'undefined') {
