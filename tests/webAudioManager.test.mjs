@@ -6,7 +6,7 @@ class FakeContext {
   decodeAudioData() { return Promise.resolve({duration: 10}); }
   createGain() { return { gain: { setValueAtTime(v) { this.value = v; }, setTargetAtTime(v) { this.value = v; } }, connect() {}, disconnect() {} }; }
   createBufferSource() {
-    const node = { connect() {}, disconnect() {}, start(when, offset) { this.started = true; this.offset = offset; }, stop() { this.stopped = true; }, onended: null };
+    const node = { playbackRate: {value:1}, detune: {value:0}, connect() {}, disconnect() {}, start(when, offset) { this.started = true; this.offset = offset; }, stop() { this.stopped = true; }, onended: null };
     this.created.push(node); return node;
   }
 }
@@ -34,10 +34,18 @@ assert.equal(delayed.tracks[0],first); assert.ok(delayed.tracks[0].buffer); dela
 delayed.stop();
 // 明确加大的背景音乐允许超过 1 倍增益（由实际 Web Audio 压缩器保护峰值）。
 const loudMusic = new WebAudioManager(false, FakeContext);
-loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volume:2}}}); await flush();
+loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volume:3}}}); await flush();
 loudMusic.unlock(); loudMusic.update(1,true,false,1,{music:1});
-assert.equal(loudMusic.tracks[0].currentVolume,2, '第九幕音乐增益可达到2倍');
+assert.equal(loudMusic.tracks[0].currentVolume,3, '第九幕音乐增益可达到3倍');
 loudMusic.stop();
+const slowVoice = new WebAudioManager(false, FakeContext);
+slowVoice.load({id:'slow-voice',audio:{effects:[{src:'slow.mp3',at:0,volume:1,kind:'voice',playbackRate:.96}]}}); await flush();
+slowVoice.unlock(); slowVoice.update(0,true,false);
+const slowTrack = slowVoice.tracks[0];
+assert.equal(slowTrack.node.playbackRate.value,.96,'speech reads 4% slower');
+slowVoice.context.currentTime = 5;
+assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
+slowVoice.stop();
 globalThis.fetch = originalFetch;
 console.log('Web Audio 解锁、分轨、暂停黑场、连续播放、切换淡化及延迟解码测试通过。');
 // iOS 兼容手势：在 resume 的同时启动一个静音缓冲，不能产生可闻提示声。

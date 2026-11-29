@@ -41,6 +41,7 @@ export class AudioManager {
           fromVolume: prior.audio.volume, transitionAt: Date.now(), cycle: 0 };
       }
       const audio = new Audio(item.src); audio.preload = 'auto'; audio.loop = !!item.loop && !item.repeatEvery;
+      if (item.playbackRate) { audio.playbackRate = item.playbackRate; audio.preservesPitch = true; }
       return { ...item, audio, started: false, offset: 0, cycle: -1 };
     });
     for (const track of previous) {
@@ -60,7 +61,8 @@ export class AudioManager {
     for (const track of this.tracks) {
       const a = track.audio, start = track.at || 0, end = track.end ?? Infinity;
       if (time < start || time >= end || black || !playing) { if (!a.paused) a.pause(); continue; }
-      let target = time - start + track.offset;
+      const rate = track.playbackRate > 0 ? track.playbackRate : 1;
+      let target = (time - start) * rate + track.offset;
       if (track.repeatEvery) {
         const cycle = Math.floor(target / track.repeatEvery);
         target %= track.repeatEvery;

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { scenes } from '../scenes/index.js';
+
+const opening = scenes[0];
+assert.equal(opening.id, 'opening-narration');
+assert.equal(opening.type, 'opening');
+assert.equal(opening.background, '', 'opening uses the black stage background');
+assert.equal(opening.captionAt, 0);
+assert.match(opening.caption, /当大家都在欢庆圣诞时/);
+assert.match(opening.caption, /她……该怎么走下去呢？/);
+assert.equal(opening.audio.music, null, 'opening narration has no background music');
+const [first, question] = opening.audio.effects;
+assert.equal(first.at, 0);
+assert.equal(first.playbackRate, .96);
+assert.equal(question.playbackRate, .96);
+const firstDurationAtSlowRate = 12.617 / first.playbackRate;
+assert.ok(Math.abs(question.at - firstDurationAtSlowRate - 1) < .01, 'the final question follows a full one-second pause');
+assert.ok(existsSync(first.src));
+assert.ok(existsSync(question.src));
+assert.ok(opening.duration > question.at + 2.116 / question.playbackRate);
+console.log('Black prologue, Mandarin narration assets, slower pacing, and one-second pause verified.');

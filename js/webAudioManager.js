@@ -50,6 +50,7 @@ export class WebAudioManager {
     const audio = new Audio(item.src);
     audio.preload = 'auto';
     audio.loop = !!item.loop && !item.repeatEvery;
+    if (item.playbackRate) { audio.playbackRate = item.playbackRate; audio.preservesPitch = true; }
     return { ...item, audio, started: false, lastPlayAttempt: 0, fromVolume: 0, transitionAt: null };
   }
   load(scene) {
@@ -101,7 +102,8 @@ export class WebAudioManager {
     }
   }
   position(track) {
-    return track.node ? track.startOffset + Math.max(0, this.context.currentTime - track.startedAt) : track.lastTarget;
+    const rate = track.playbackRate > 0 ? track.playbackRate : 1;
+    return track.node ? track.startOffset + Math.max(0, this.context.currentTime - track.startedAt) * rate : track.lastTarget;
   }
   stopTrack(track) {
     if (!track.node) return;
@@ -113,13 +115,14 @@ export class WebAudioManager {
   startTrack(track, target) {
     const node = this.context.createBufferSource(), gain = this.context.createGain();
     node.buffer = track.buffer; node.loop = !!track.loop && !track.repeatEvery;
+    if (track.playbackRate > 0 && node.playbackRate) node.playbackRate.value = track.playbackRate;
     node.connect(gain);
     const boostedMusic = track.kind === 'music' && (track.volume ?? 1) > 1;
     if ((track.kind === 'voice' || boostedMusic) && this.context.createDynamicsCompressor) {
       // 人聲採柔和壓縮以保留起伏；加大音量的音樂使用峰值保護，避免削波。
       const compressor = this.context.createDynamicsCompressor();
       if (boostedMusic) {
-        compressor.threshold.value = -3; compressor.knee.value = 6; compressor.ratio.value = 8;
+        compressor.threshold.value = -1; compressor.knee.value = 6; compressor.ratio.value = 4;
         compressor.attack.value = .003; compressor.release.value = .25;
       } else {
         compressor.threshold.value = -9; compressor.knee.value = 12; compressor.ratio.value = 4;
@@ -155,7 +158,8 @@ export class WebAudioManager {
       if (track.htmlFallback) continue; // 由下方 HTML Audio 逻辑驱动
       const start = track.at || 0, end = track.end ?? Infinity;
       if (time < start || time >= end || black || !playing) { this.stopTrack(track); continue; }
-      let target = time - start + track.offset;
+      const rate = track.playbackRate > 0 ? track.playbackRate : 1;
+      let target = (time - start) * rate + track.offset;
       if (track.repeatEvery) {
         const cycle = Math.floor(target / track.repeatEvery); target %= track.repeatEvery;
         if (cycle !== track.cycle) { this.stopTrack(track); track.cycle = cycle; track.ended = false; }
@@ -197,7 +201,7 @@ export class WebAudioManager {
         if (p >= 1) track.transitionAt = null;
       }
       // Web Audio 可對人聲及明確加強的音樂使用額外增益；一般音效仍限制於 1。
-      const maxGain = track.kind === 'voice' ? 20 : track.kind === 'music' ? 2 : 1;
+      const maxGain = track.kind === 'voice' ? 20 : track.kind === 'music' ? 3 : 1;
       track.currentVolume = Math.max(0, Math.min(maxGain, volume));
       if (track.gain) track.gain.gain.setTargetAtTime(track.currentVolume, ctx.currentTime, .02);
     }
@@ -206,7 +210,8 @@ export class WebAudioManager {
       const a = fb.audio;
       const start = fb.at || 0, end = fb.end ?? Infinity;
       if (time < start || time >= end || black || !playing) { if (!a.paused) a.pause(); continue; }
-      let target = time - start;
+      const rate = fb.playbackRate > 0 ? fb.playbackRate : 1;
+      let target = (time - start) * rate;
       if (fb.loop && !fb.repeatEvery) { const duration = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : Infinity; if (duration !== Infinity) target %= duration; }
       else if (Number.isFinite(a.duration) && a.duration > 0 && target >= a.duration) { if (!a.paused) a.pause(); continue; }
       const ready = a.readyState >= 1;

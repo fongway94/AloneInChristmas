@@ -12,7 +12,7 @@ for (const name of ['message', 'alarm', 'phone-ring', 'firework']) {
   for (let i = data + 8; i < data + 8 + length; i += 2) { const v = b.readInt16LE(i) / 32768; peak = Math.max(peak, Math.abs(v)); sum += v * v; }
   assert.ok(peak < .96, `${name}: 峰值不得削波`); assert.ok(Math.sqrt(sum / (length / 2)) > .025, `${name}: 声音过弱`);
 }
-for (const id of ['work-pressure', 'friends-whatsapp']) {
+for (const id of ['alarm-work', 'friends-whatsapp']) {
   const scene = scenes.find(s => s.id === id);
   assert.ok(scene.audio.effects.filter(e => e.name === '手机讯息').every(e => e.volume >= .7));
 }

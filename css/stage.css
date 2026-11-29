@@ -58,3 +58,6 @@
 .d-speaker small{font-size:.65em;color:#ffd9a0;font-weight:500}
 .d-text{font-size:3.2cqh;line-height:1.45;font-weight:600;margin-top:.3cqh;text-shadow:0 .2cqh 1.5cqh #000,0 .3cqh 3cqh #000}
 @media(max-width:800px){.d-text{font-size:2.6cqh}.d-speaker{font-size:2cqh}}
+/* 序幕为纯黑画面，只保留字幕和配音。 */
+.scene-opening .environment,.scene-opening .warm-glow,.scene-opening .atmosphere,.scene-opening .motion-canvas{display:none}
+.scene-opening .scene-caption{white-space:pre-line;font-size:5.2cqh;line-height:1.65;font-weight:500;letter-spacing:.025em}

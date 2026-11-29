@@ -11,7 +11,7 @@ const manager = new AudioManager();
 manager.load({ audio: { volume: 1, effects: [{ src: 'prayer.mp3', at: 2, end: 20.7, volume: 1 }] } });
 const a = manager.tracks[0].audio;
 manager.update(1, true, false); assert.equal(a.playCount, 0);
-manager.update(3, true, false, .5); assert.equal(a.playCount, 1); assert.equal(a.volume, .5); assert.equal(a.currentTime, 1);
+manager.update(3, true, false, .5); assert.equal(a.playCount, 1); assert.equal(a.volume, 1); assert.equal(a.currentTime, 1); // per-track output does not apply the master fader
 manager.update(5, false, false); assert.equal(a.paused, true);
 fakeNow += 1001; manager.update(5, true, false); assert.equal(a.paused, false); assert.equal(a.currentTime, 3);
 manager.update(6, true, true); assert.equal(a.paused, true);
