@@ -29,7 +29,8 @@ const effects = {
 // synthTune: Web Audio 合成聖誕旋律（silentNight, jingleBells, joyToTheWorld, weWishYou, oChristmasTree）
 // 若設定 synthTune，將以合成音樂代替 MP3 音樂檔案，音質更好且無需外部檔案。
 const plan = {
-  // 音樂音量為增益倍率；lonely1 稍微加強（1.3），第九幕朋友登場音樂加強至2倍。
+  // 序幕只有旁白，不铺背景音乐；音乐音量为增益倍率，lonely1 稍微加強（1.3），第九幕朋友登场音乐加強至3倍。
+  'opening-narration': [null, 1, [], null],
   'lonely-room': ['sad1', 1, [['rain', .02]], null],
   'unsent-draft': ['sad1', 1, [['rain', .02]], null],
   'friends-photos': ['sad1', 1, [['rain', .02]], null],
@@ -49,7 +50,7 @@ const plan = {
   'jesus-loves-you': ['lonely2', 1, [['street', .015]], null],
   'testimony-talk': ['lonely2', 1, [['street', .015]], null],
   'encouragement': ['jesusLove', 1, [['street', .02]], null],
-  'friends-arrive': ['jesusLove', 2, [['street', .025]], null],
+  'friends-arrive': ['jesusLove', 3, [['street', .025]], null],
   'ending': ['jesusLove', 1, [['ocean', .03]], null]
 };
 function fx(name, at, volume, extra = {}) { return { src: effects[name], name: effectNames[name], at, volume, kind: 'effects', ...extra }; }
@@ -57,7 +58,7 @@ export function withAudio(scene) {
   const entry = plan[scene.id];
   if (!entry) throw new Error(`缺少音频配置：${scene.id}`);
   const [theme, volume, ambient, synthTune] = entry;
-  const music = { name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true, fadeIn: 2, volume };
+  const music = theme ? { name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true, fadeIn: 2, volume } : null;
   const ambienceStart = scene.id === 'friends-arrive' ? 3 : 0;
   const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, at: ambienceStart, volume: gain, kind: 'effects' }));
   const result = { volume: 1, music, ambience, synthTune, effects: (scene.audio?.effects || []).map(item => ({ ...item, name: scene.id === 'prayer' ? '预录祷告' : '预录旁白', kind: item.kind ?? 'voice' })) };
@@ -81,6 +82,6 @@ export function withAudio(scene) {
     byName.get(name).push(item.at);
   }
   const events = [...byName].map(([name, times]) => `${name} ${times.join('、')} 秒`).join('；');
-  result.summary = `音乐：${music.name}；环境：${ambience.map(a => a.name).join('、') || '无'}${events ? '；音效／人声：' + events : ''}。`;
+  result.summary = `音乐：${music?.name || '无'}；环境：${ambience.map(a => a.name).join('、') || '无'}${events ? '；音效／人声：' + events : ''}。`;
   return { ...scene, audio: result };
 }

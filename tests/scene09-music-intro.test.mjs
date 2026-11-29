@@ -5,7 +5,7 @@ import { scenes } from '../scenes/index.js';
 const scene = scenes.find(item => item.id === 'friends-arrive');
 assert.ok(scene, 'Scene 9 friends-arrive exists');
 assert.equal(scene.audio.music.at ?? 0, 0, 'music starts with the scene');
-assert.equal(scene.audio.music.volume, 2, 'music receives 2x gain');
+assert.equal(scene.audio.music.volume, 3, 'music receives a stronger 3x gain');
 assert.equal(scene.audio.ambience[0].at, 3, 'street ambience waits for the music intro');
 assert.deepEqual(
   scene.audio.effects.map(track => [track.src, track.at]),
