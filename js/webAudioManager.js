@@ -117,8 +117,9 @@ export class WebAudioManager {
     if (track.kind === 'voice' && this.context.createDynamicsCompressor) {
       // 高增益錄音經壓縮器防止峰值削波；音軌增益最高保留 20 倍相容舊設定。
       const compressor = this.context.createDynamicsCompressor();
-      compressor.threshold.value = -6; compressor.knee.value = 4; compressor.ratio.value = 12;
-      compressor.attack.value = .003; compressor.release.value = .25;
+      // 柔和压缩：保留人声起伏，避免大增益加上强限幅后听起来扁平、失真。
+      compressor.threshold.value = -9; compressor.knee.value = 12; compressor.ratio.value = 4;
+      compressor.attack.value = .01; compressor.release.value = .3;
       gain.connect(compressor); compressor.connect(this.context.destination); track.compressor = compressor;
     } else gain.connect(this.context.destination);
     track.node = node; track.gain = gain; track.startedAt = this.context.currentTime; track.startOffset = target;

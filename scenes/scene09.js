@@ -7,10 +7,10 @@ export default [
     description: '男孩站起身，看看时间，发现圣诞话剧快开始了。朋友们到场，热情地向女孩打招呼并邀请她一起去看。女孩犹豫后轻轻点头，露出久违的笑容。',
     cue: 'male8在场景开始后2秒替换开场语音；保留Christmas Recording 13和14。male9在约16秒替换邀请语音，结束后再播放Christmas Recording 15；等女孩点头笑容出现后再推进。',
     audio: { music: null, volume: 1, effects: [
-      { src: 'Music/male8.mp4', at: 2, volume: 12, kind: 'voice' },
+      { src: 'Music/male8.mp4', at: 2, volume: 6, kind: 'voice' },
       recording(13, 6),
       recording(14, 8.94),
-      { src: 'Music/male9.mp4', at: 16, volume: 12, kind: 'voice' },
+      { src: 'Music/male9.mp4', at: 16, volume: 6, kind: 'voice' },
       recording(15, 21)
     ] },
     dialogues: [
