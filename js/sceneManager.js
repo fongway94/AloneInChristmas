@@ -25,7 +25,7 @@ export class SceneManager {
     try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (_) {}
     this.channel?.postMessage(this.state); this.notify();
   }
-  go(index) { if (index < 0 || index > scenes.length) return; this.update({ index, elapsed: 0, playing: index < scenes.length, black: false, runId: (this.state.runId || 0) + 1 }); }
+  go(index) { if (index < -1 || index > scenes.length) return; this.update({ index, elapsed: 0, playing: index >= 0 && index < scenes.length, black: false, runId: (this.state.runId || 0) + 1 }); }
   next() { this.go(Math.min(this.state.index + 1, scenes.length)); }
   previous() { if (this.state.index > 0) this.go(this.state.index - 1); }
   restart() { if (this.state.index >= 0 && this.state.index < scenes.length) this.go(this.state.index); }

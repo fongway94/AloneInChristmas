@@ -8,10 +8,16 @@ const $ = id => document.getElementById(id);
 const pad = n => String(Math.floor(n)).padStart(2, '0');
 const format = seconds => `${pad(seconds / 60)}:${pad(seconds % 60)}`;
 $('scene-count').textContent = pad(scenes.length); $('total-heading').textContent = pad(scenes.length);
+const standby = document.createElement('button'); standby.className = 'scene-item standby-item'; standby.dataset.sceneIndex = '-1';
+const standbyNumber = document.createElement('span'); standbyNumber.className = 'number'; standbyNumber.textContent = '—';
+const standbyText = document.createElement('span'); const standbyTitle = document.createElement('strong'); standbyTitle.textContent = '待命';
+const standbySubtitle = document.createElement('small'); standbySubtitle.textContent = '舞台就绪 · 点击后再开始序幕'; standbyText.append(standbyTitle, standbySubtitle);
+const standbyMarker = document.createElement('span'); standbyMarker.className = 'scene-state'; standbyMarker.textContent = '●';
+standby.append(standbyNumber, standbyText, standbyMarker); standby.addEventListener('click', () => manager.go(-1)); $('scene-list').append(standby);
 let lastAct = '';
 scenes.forEach((scene, index) => {
   if (scene.act !== lastAct) { const heading = document.createElement('div'); heading.className = 'act-heading'; heading.textContent = scene.act; $('scene-list').append(heading); lastAct = scene.act; }
-  const button = document.createElement('button'); button.className = 'scene-item';
+  const button = document.createElement('button'); button.className = 'scene-item'; button.dataset.sceneIndex = String(index);
   const number = document.createElement('span'); number.className = 'number'; number.textContent = pad(index + 1);
   const text = document.createElement('span'); const title = document.createElement('strong'); title.textContent = scene.title;
   const subtitle = document.createElement('small'); subtitle.textContent = scene.subtitle; text.append(title, subtitle);
@@ -19,7 +25,7 @@ scenes.forEach((scene, index) => {
   button.addEventListener('click', () => manager.go(index)); $('scene-list').append(button);
   const option = document.createElement('option'); option.value = String(index); option.textContent = `${pad(index + 1)} · ${scene.act} · ${scene.title}`; $('cue-select').append(option);
 });
-$('cue-select').addEventListener('change', event => { const index = Number(event.target.value); if (index >= 0) manager.go(index); });
+$('cue-select').addEventListener('change', event => { const index = Number(event.target.value); if (index >= -1) manager.go(index); });
 $('next').addEventListener('click', () => manager.next());
 $('previous').addEventListener('click', () => manager.previous());
 $('restart').addEventListener('click', () => manager.restart());
@@ -102,7 +108,7 @@ function render() {
   $('previous').disabled = state.index <= 0; $('next').disabled = state.index >= scenes.length;
   $('cue-act').textContent = selected?.act || ''; $('scene-description').textContent = selected?.description || ''; $('operator-cue').textContent = selected?.cue || ''; $('audio-cue').textContent = selected?.audio?.summary || '';
   $('scene-length').textContent = `约 ${selected?.duration || 0} 秒`; $('cue-select').value = scene ? String(state.index) : '-1';
-  document.querySelectorAll('.scene-item').forEach((el, i) => { el.style.opacity = state.index === i || (state.index === -1 && i === 0) ? '1' : '.55'; });
+  document.querySelectorAll('.scene-item').forEach(el => { el.style.opacity = state.index === Number(el.dataset.sceneIndex) ? '1' : '.55'; });
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
