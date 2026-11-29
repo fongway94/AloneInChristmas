@@ -17,6 +17,6 @@ const passaway = call.audio.effects.find(track => track.kind === 'voice');
 assert.equal(ring.at, 5);
 assert.equal(passaway.src, 'Music/passaway.mp4');
 assert.equal(passaway.at, 7, 'the replacement begins two seconds after the ring');
-assert.equal(passaway.volume, 2.5, 'the replacement voice has been turned up again');
+assert.equal(passaway.volume, 4, 'the replacement voice is boosted to 4x gain');
 assert.ok(existsSync(passaway.src));
 console.log('Scene 7 delayed audio and Scene 3 passaway replacement verified.');
