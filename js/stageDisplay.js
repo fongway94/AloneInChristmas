@@ -279,18 +279,26 @@ function frame() {
 requestAnimationFrame(frame);
 // 移动浏览器通常要求 play() 直接发生在舞台页面的触摸手势内。
 // 操作台预览始终静音；舞台画面不添加任何可见按钮或边框。
-if (!preview) window.addEventListener('pointerdown', () => {
-  if (state.audioOutput === 'operator') return;
-  // 在手势中恢复同一个 AudioContext；即使还在开场黑屏也可以先解锁。
-  audio.unlock?.();
-  xmasSynth.init();
-  const scene = scenes[state.index];
-  if (!scene) return;
-  const time = elapsed(state);
-  // 音樂不應因畫面淡出或黑屏而中斷；只有暫停/靜音/輸出操作台才停止音軌。
-  audio.update(time, state.playing, state.muted || state.audioOutput === 'operator', state.volume ?? 1,
-    { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 }, true);
-});
+if (!preview) {
+  window.addEventListener('pointerdown', () => {
+    if (state.audioOutput === 'operator') return;
+    // 在手勢中恢复同一个 AudioContext；即使还在开场黑屏也可以先解锁。
+    audio.unlock?.();
+    xmasSynth.init();
+    const scene = scenes[state.index];
+    if (!scene) return;
+    const time = elapsed(state);
+    // 音樂不應因畫面淡出或黑屏而中斷；只有暫停/靜音/輸出操作台才停止音軌。
+    audio.update(time, state.playing, state.muted || state.audioOutput === 'operator', state.volume ?? 1,
+      { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 }, true);
+  });
+  // Click/tap the stage to advance; standby/end states and any future interactive controls are ignored.
+  root.addEventListener('click', event => {
+    if (event.button !== 0 || event.target.closest('button,a,input,select,textarea,[data-no-advance]')) return;
+    if (state.index < 0 || state.index >= scenes.length) return;
+    manager.next();
+  });
+}
 if (!preview) window.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'f') { event.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
 });

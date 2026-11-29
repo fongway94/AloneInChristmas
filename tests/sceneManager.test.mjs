@@ -37,6 +37,8 @@ assert.match(scenes.at(-1).caption, /耶稣爱你/);
 const operator = new SceneManager(), stage = new SceneManager();
 assert.equal(stage.state.index, -1);
 operator.next(); assert.equal(stage.state.index, 0); assert.equal(stage.state.playing, true);
+operator.go(-1); assert.equal(stage.state.index, -1); assert.equal(stage.state.playing, false);
+operator.next(); assert.equal(stage.state.index, 0); assert.equal(stage.state.playing, true);
 now += 5500; assert.equal(elapsed(stage.state), 5.5);
 operator.togglePlay(); assert.equal(stage.state.playing, false); now += 10000; assert.equal(elapsed(stage.state), 5.5);
 operator.togglePlay(); now += 1000; assert.equal(elapsed(stage.state), 6.5);
