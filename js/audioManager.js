@@ -38,16 +38,17 @@ export class AudioManager {
       if (prior) {
         reused.add(prior);
         return { ...item, fadeIn: 0, audio: prior.audio, started: true, offset: prior.audio.currentTime || 0,
-          fromVolume: prior.audio.volume, transitionAt: Date.now(), cycle: 0 };
+          fromVolume: prior.audio.volume, transitionAt: Date.now(), transitionDuration: (item.crossfadeDuration ?? 1.2) * 1000, cycle: 0 };
       }
       const audio = new Audio(item.src); audio.preload = 'auto'; audio.loop = !!item.loop && !item.repeatEvery;
       if (item.playbackRate) { audio.playbackRate = item.playbackRate; audio.preservesPitch = true; }
-      return { ...item, audio, started: false, offset: 0, cycle: -1 };
+      return { ...item, audio, started: false, startedAt: null, offset: 0, cycle: -1 };
     });
     for (const track of previous) {
       if (reused.has(track)) continue;
       if (track.continuity && !track.audio.paused) {
-        this.retiring.push({ audio: track.audio, kind: track.kind, volume: track.audio.volume, startedAt: Date.now(), duration: 1200 });
+        const nextTrack = entries.find(item => item.kind === track.kind);
+        this.retiring.push({ audio: track.audio, kind: track.kind, volume: track.audio.volume, startedAt: Date.now(), duration: (nextTrack?.crossfadeDuration ?? 1.2) * 1000 });
       } else { track.audio.pause(); track.audio.src = ''; }
     }
   }
@@ -87,7 +88,8 @@ export class AudioManager {
         }
         try { a.currentTime = target; track.lastSeek = Date.now(); track.started = true; } catch (_) {}
       }
-      const fadeIn = track.fadeIn && !track.transitionAt ? Math.min(1, (time - start) / track.fadeIn) : 1;
+      const fadeIn = track.fadeIn && !track.transitionAt
+        ? Math.min(1, (Date.now() - (track.startedAt ?? Date.now())) / (track.fadeIn * 1000)) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
       // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
       // 音樂允許 track.volume 超過 1 做額外增益（例如 lonely1 設為 1.3）
@@ -104,7 +106,7 @@ export class AudioManager {
       }
       if (targetVolume === 0) track.transitionAt = null;
       if (track.transitionAt) {
-        const p = Math.min(1, (Date.now() - track.transitionAt) / 1200);
+        const p = Math.min(1, (Date.now() - track.transitionAt) / (track.transitionDuration ?? 1200));
         targetVolume = track.fromVolume + (targetVolume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
@@ -112,7 +114,7 @@ export class AudioManager {
       // 用户触摸时同步调用 play()，以通过移动浏览器的用户手势限制。
       // 普通帧在被拒绝时最多每秒重试一次，不要每帧反复调用。
       if (a.paused && (userGesture || !track.lastPlayAttempt || Date.now() - track.lastPlayAttempt >= 1000)) {
-        track.lastPlayAttempt = Date.now();
+        track.lastPlayAttempt = Date.now(); track.startedAt = track.lastPlayAttempt;
         try { a.play()?.catch(() => {}); } catch (_) { /* 浏览器可能限制自动播放 */ }
       }
     }

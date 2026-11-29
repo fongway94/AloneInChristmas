@@ -4,7 +4,7 @@ const base = { act: '第七幕：长椅上的祷告', transitionIn: 1.5, audio: 
 export default [
   { ...base, id: 'bench-meeting', type: 'room', title: '长椅上的相遇', subtitle: '你还好吗？', duration: 31, background: bench, warmth: .12,
     description: '女孩看见长椅，走过去坐下，望着远方，没有留意旁边的男孩。男孩轻声问：「你还好吗？」女孩摇头、流泪；男孩没有追问，只是陪伴她。',
-    cue: '使用实体长椅，男孩先坐在一旁。背景音乐与街道环境延后5秒开始；场景开始12秒后播放male1，male1结束后等3秒播放male2。male2约28.2秒结束；等录音和演员表演完成后再推进。',
+    cue: '使用实体长椅，男孩先坐在一旁。背景音乐从场景0秒开始柔和渐入，街道环境在5秒后加入；场景开始12秒后播放male1，male1结束后等3秒播放male2。male2约28.2秒结束；等录音和演员表演完成后再推进。',
     audio: { music: null, volume: 1, effects: [voice('male1', 12), voice('male2', 18.328)] },
     dialogues: [
       { at: 4, speaker: '👦 方炜', text: '你还好吗？', note: '轻声' },
