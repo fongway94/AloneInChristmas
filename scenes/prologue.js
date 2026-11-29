@@ -18,7 +18,7 @@ export default [
       volume: 1,
       effects: [
         { src: 'assets/audio/opening-narration-part1.mp3', at: 0, volume: 1, kind: 'voice', playbackRate: 1 },
-        { src: 'assets/audio/opening-narration-part2.mp3', at: 15.915918, volume: 1.5, kind: 'voice', playbackRate: 1 }
+        { src: 'assets/audio/opening-narration-part2.mp3', at: 15.915918, volume: 2, kind: 'voice', playbackRate: 1 }
       ]
     }
   }
