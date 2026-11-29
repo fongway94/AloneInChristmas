@@ -14,6 +14,8 @@ const [first, question] = opening.audio.effects;
 assert.equal(first.at, 0);
 assert.equal(first.playbackRate, 1);
 assert.equal(question.playbackRate, 1);
+assert.equal(first.volume, 1, 'the opening paragraph keeps its original level');
+assert.equal(question.volume, 2, 'only the final question is louder');
 const slowedFirstClipDuration = 14.915918 / first.playbackRate;
 assert.ok(Math.abs(question.at - slowedFirstClipDuration - 1) < .002, 'the final question follows a full one-second pause');
 assert.ok(existsSync(first.src));
