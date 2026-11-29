@@ -58,8 +58,9 @@ export function withAudio(scene) {
   const entry = plan[scene.id];
   if (!entry) throw new Error(`缺少音频配置：${scene.id}`);
   const [theme, volume, ambient, synthTune] = entry;
-  const music = theme ? { name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true, fadeIn: 2, volume } : null;
-  const ambienceStart = scene.id === 'friends-arrive' ? 3 : 0;
+  const musicStart = scene.id === 'bench-meeting' ? 5 : 0;
+  const music = theme ? { name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true, fadeIn: 2, at: musicStart, volume } : null;
+  const ambienceStart = scene.id === 'bench-meeting' ? 5 : scene.id === 'friends-arrive' ? 3 : 0;
   const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, at: ambienceStart, volume: gain, kind: 'effects' }));
   const result = { volume: 1, music, ambience, synthTune, effects: (scene.audio?.effects || []).map(item => ({ ...item, name: scene.id === 'prayer' ? '预录祷告' : '预录旁白', kind: item.kind ?? 'voice' })) };
   if (scene.id === 'alarm-work') {
