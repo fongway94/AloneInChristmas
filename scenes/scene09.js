@@ -3,15 +3,15 @@ const revisedRecordings = new Set([13]);
 const recording = (n, at, volume = 5) => ({ src: `Music/Christmas Recording ${n}${revisedRecordings.has(n) ? ' Revised' : ''}.mp4`, at, volume, kind: 'voice' });
 const base = { act: '第九幕：因为耶稣爱你', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
-  { ...base, id: 'friends-arrive', type: 'room', title: '朋友们来了', subtitle: '热情邀请', duration: 25, background: bench, warmth: .5,
+  { ...base, id: 'friends-arrive', type: 'room', title: '朋友们来了', subtitle: '热情邀请', duration: 29, background: bench, warmth: .5,
     description: '男孩站起身，看看时间，发现圣诞话剧快开始了。朋友们到场，热情地向女孩打招呼并邀请她一起去看。女孩犹豫后轻轻点头，露出久违的笑容。',
-    cue: 'male8在场景开始后2秒替换开场语音；保留Christmas Recording 13和14。male9在约16秒替换邀请语音，结束后再播放Christmas Recording 15；等女孩点头笑容出现后再推进。',
+    cue: '音乐从场景开始时先进入；其余人声和录音统一延后3秒。male8在5秒替换开场语音；male9在19秒替换邀请语音。保留Christmas Recording 13、14、15的顺序；等录音和演员动作完成后再推进。',
     audio: { music: null, volume: 1, effects: [
-      { src: 'Music/male8.mp4', at: 2, volume: 6, kind: 'voice' },
-      recording(13, 6),
-      recording(14, 8.94),
-      { src: 'Music/male9.mp4', at: 16, volume: 6, kind: 'voice' },
-      recording(15, 21)
+      { src: 'Music/male8.mp4', at: 5, volume: 6, kind: 'voice' },
+      recording(13, 9),
+      recording(14, 11.94),
+      { src: 'Music/male9.mp4', at: 19, volume: 6, kind: 'voice' },
+      recording(15, 24)
     ] },
     dialogues: [
       { at: 3, speaker: '👦 方炜', text: '哎呀！圣诞话剧快开始了！', note: '看时间' },

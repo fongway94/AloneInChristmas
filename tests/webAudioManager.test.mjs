@@ -31,7 +31,14 @@ audio.stop(); assert.equal(audio.tracks.length,0);
 // 还在下载时切换到相邻画面：共享对象收到解码结果，不能永久静音。
 const delayed = new WebAudioManager(false, FakeContext); delayed.load(scene('a')); const first=delayed.tracks[0]; delayed.load(scene('b')); await flush();
 assert.equal(delayed.tracks[0],first); assert.ok(delayed.tracks[0].buffer); delayed.unlock(); delayed.update(1,true,false); assert.ok(delayed.tracks[0].node);
-delayed.stop(); globalThis.fetch = originalFetch;
+delayed.stop();
+// 明确加大的背景音乐允许超过 1 倍增益（由实际 Web Audio 压缩器保护峰值）。
+const loudMusic = new WebAudioManager(false, FakeContext);
+loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volume:2}}}); await flush();
+loudMusic.unlock(); loudMusic.update(1,true,false,1,{music:1});
+assert.equal(loudMusic.tracks[0].currentVolume,2, '第九幕音乐增益可达到2倍');
+loudMusic.stop();
+globalThis.fetch = originalFetch;
 console.log('Web Audio 解锁、分轨、暂停黑场、连续播放、切换淡化及延迟解码测试通过。');
 // iOS 兼容手势：在 resume 的同时启动一个静音缓冲，不能产生可闻提示声。
 class IOSContext extends FakeContext { constructor() { super(); this.sampleRate=48000; } createBuffer(channels, frames, rate) { return {duration:frames/rate}; } }
