@@ -46,6 +46,11 @@ assert.equal(slowTrack.node.playbackRate.value,.96,'speech reads 4% slower');
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();
+const louderCall = new WebAudioManager(false, FakeContext);
+louderCall.load({id:'family-call',audio:{volume:.7,effects:[{src:'Music/passaway.mp4',at:7,volume:2.5,kind:'voice'}]}}); await flush();
+louderCall.unlock(); louderCall.update(7,true,false);
+assert.equal(louderCall.tracks[0].currentVolume,1.75,'passaway track gain combines with the scene mix');
+louderCall.stop();
 // If a track decodes after its scene has begun, its fade still starts at its actual playback onset.
 const lateFade = new WebAudioManager(false, FakeContext);
 lateFade.load({id:'late-fade',audio:{music:{src:'late-song.mp3',loop:true,continuity:'late-song',volume:.3,fadeIn:3,crossfadeDuration:3}}}); await flush();

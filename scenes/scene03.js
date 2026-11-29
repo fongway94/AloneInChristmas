@@ -5,7 +5,7 @@ export default [
     description: '女孩整理好帐单，深呼吸，准备继续面对。突然电话响起，她接听后愣住，说不出话，电话缓缓垂下。',
     phoneShowAt: 5,
     cue: '5秒后手机和铃声才出现，不要太快；铃声后2秒播放Music/passaway.mp4；女孩扶住椅子后再推进。',
-    audio: { music: null, effects: [{ src: 'Music/passaway.mp4', at: 7, volume: 1.5, kind: 'voice' }], volume: .7 },
+    audio: { music: null, effects: [{ src: 'Music/passaway.mp4', at: 7, volume: 2.5, kind: 'voice' }], volume: .7 },
     dialogues: [
       { at: 3, speaker: '📞 预录对白', text: '喂，请问是悠兒吗？我是医院……你家人刚刚……对不起，我们已经尽力了。', note: '电话音' },
       { at: 9, speaker: '悠兒', text: '……你说什么？不可能……', note: '颤抖' }
