@@ -29,7 +29,7 @@ const effects = {
 // synthTune: Web Audio 合成聖誕旋律（silentNight, jingleBells, joyToTheWorld, weWishYou, oChristmasTree）
 // 若設定 synthTune，將以合成音樂代替 MP3 音樂檔案，音質更好且無需外部檔案。
 const plan = {
-  // 所有音樂音量皆為原始上傳音量（1.0），不再調整；lonely1 稍微大聲一點（1.3）
+  // 音樂音量為增益倍率；lonely1 稍微加強（1.3），第九幕朋友登場音樂加強至2倍。
   'lonely-room': ['sad1', 1, [['rain', .02]], null],
   'unsent-draft': ['sad1', 1, [['rain', .02]], null],
   'friends-photos': ['sad1', 1, [['rain', .02]], null],
@@ -49,7 +49,7 @@ const plan = {
   'jesus-loves-you': ['lonely2', 1, [['street', .015]], null],
   'testimony-talk': ['lonely2', 1, [['street', .015]], null],
   'encouragement': ['jesusLove', 1, [['street', .02]], null],
-  'friends-arrive': ['jesusLove', 1, [['street', .025]], null],
+  'friends-arrive': ['jesusLove', 2, [['street', .025]], null],
   'ending': ['jesusLove', 1, [['ocean', .03]], null]
 };
 function fx(name, at, volume, extra = {}) { return { src: effects[name], name: effectNames[name], at, volume, kind: 'effects', ...extra }; }
@@ -58,7 +58,8 @@ export function withAudio(scene) {
   if (!entry) throw new Error(`缺少音频配置：${scene.id}`);
   const [theme, volume, ambient, synthTune] = entry;
   const music = { name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true, fadeIn: 2, volume };
-  const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, volume: gain, kind: 'effects' }));
+  const ambienceStart = scene.id === 'friends-arrive' ? 3 : 0;
+  const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, at: ambienceStart, volume: gain, kind: 'effects' }));
   const result = { volume: 1, music, ambience, synthTune, effects: (scene.audio?.effects || []).map(item => ({ ...item, name: scene.id === 'prayer' ? '预录祷告' : '预录旁白', kind: item.kind ?? 'voice' })) };
   if (scene.id === 'alarm-work') {
     // 鈴聲延遲到手機完全淡入後（7秒開始淡入 + 1.5秒過渡 = 8.5秒）才播放

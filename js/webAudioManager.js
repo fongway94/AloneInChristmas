@@ -114,12 +114,17 @@ export class WebAudioManager {
     const node = this.context.createBufferSource(), gain = this.context.createGain();
     node.buffer = track.buffer; node.loop = !!track.loop && !track.repeatEvery;
     node.connect(gain);
-    if (track.kind === 'voice' && this.context.createDynamicsCompressor) {
-      // 高增益錄音經壓縮器防止峰值削波；音軌增益最高保留 20 倍相容舊設定。
+    const boostedMusic = track.kind === 'music' && (track.volume ?? 1) > 1;
+    if ((track.kind === 'voice' || boostedMusic) && this.context.createDynamicsCompressor) {
+      // 人聲採柔和壓縮以保留起伏；加大音量的音樂使用峰值保護，避免削波。
       const compressor = this.context.createDynamicsCompressor();
-      // 柔和压缩：保留人声起伏，避免大增益加上强限幅后听起来扁平、失真。
-      compressor.threshold.value = -9; compressor.knee.value = 12; compressor.ratio.value = 4;
-      compressor.attack.value = .01; compressor.release.value = .3;
+      if (boostedMusic) {
+        compressor.threshold.value = -3; compressor.knee.value = 6; compressor.ratio.value = 8;
+        compressor.attack.value = .003; compressor.release.value = .25;
+      } else {
+        compressor.threshold.value = -9; compressor.knee.value = 12; compressor.ratio.value = 4;
+        compressor.attack.value = .01; compressor.release.value = .3;
+      }
       gain.connect(compressor); compressor.connect(this.context.destination); track.compressor = compressor;
     } else gain.connect(this.context.destination);
     track.node = node; track.gain = gain; track.startedAt = this.context.currentTime; track.startOffset = target;
@@ -191,8 +196,9 @@ export class WebAudioManager {
         volume = track.fromVolume + (volume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
-      // 語音/錄音 track.volume 可用 15 等乘數增益；Web Audio GainNode 可超過 1，HTML Audio 後備仍限制於 1。
-      track.currentVolume = Math.max(0, Math.min(track.kind === 'voice' ? 20 : 1, volume));
+      // Web Audio 可對人聲及明確加強的音樂使用額外增益；一般音效仍限制於 1。
+      const maxGain = track.kind === 'voice' ? 20 : track.kind === 'music' ? 2 : 1;
+      track.currentVolume = Math.max(0, Math.min(maxGain, volume));
       if (track.gain) track.gain.gain.setTargetAtTime(track.currentVolume, ctx.currentTime, .02);
     }
     // 驱动 HTML Audio 后备音轨
