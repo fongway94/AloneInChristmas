@@ -46,6 +46,16 @@ assert.equal(slowTrack.node.playbackRate.value,.96,'speech reads 4% slower');
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();
+// If a track decodes after its scene has begun, its fade still starts at its actual playback onset.
+const lateFade = new WebAudioManager(false, FakeContext);
+lateFade.load({id:'late-fade',audio:{music:{src:'late-song.mp3',loop:true,continuity:'late-song',volume:.3,fadeIn:3,crossfadeDuration:3}}}); await flush();
+lateFade.unlock(); lateFade.context.currentTime = 30; lateFade.update(30,true,false);
+assert.equal(lateFade.tracks[0].currentVolume,0,'late-decoded music begins from silence');
+lateFade.context.currentTime = 31; lateFade.update(31,true,false);
+assert.ok(lateFade.tracks[0].currentVolume > 0 && lateFade.tracks[0].currentVolume < .11,'late-decoded music fades from its true start');
+lateFade.load({id:'next-theme',audio:{music:{src:'next-song.mp3',loop:true,continuity:'next-song',volume:.3,fadeIn:3,crossfadeDuration:3}}});
+assert.equal(lateFade.retiring[0].duration,3,'outgoing music shares the longer crossfade');
+lateFade.stop();
 globalThis.fetch = originalFetch;
 console.log('Web Audio 解锁、分轨、暂停黑场、连续播放、切换淡化及延迟解码测试通过。');
 // iOS 兼容手势：在 resume 的同时启动一个静音缓冲，不能产生可闻提示声。

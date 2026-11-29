@@ -51,7 +51,7 @@ export class WebAudioManager {
     audio.preload = 'auto';
     audio.loop = !!item.loop && !item.repeatEvery;
     if (item.playbackRate) { audio.playbackRate = item.playbackRate; audio.preservesPitch = true; }
-    return { ...item, audio, started: false, lastPlayAttempt: 0, fromVolume: 0, transitionAt: null };
+    return { ...item, audio, started: false, lastPlayAttempt: 0, startedAt: null, fromVolume: 0, transitionAt: null, transitionDuration: (item.crossfadeDuration ?? 1.2) * 1000 };
   }
   load(scene) {
     const oldScene = this.scene, previous = this.tracks;
@@ -88,7 +88,10 @@ export class WebAudioManager {
         reused.add(prior);
         const offset = prior.node ? this.position(prior) : (prior.lastTarget ?? prior.offset ?? 0);
         const fromVolume = prior.currentVolume || 0;
-        Object.assign(prior, item, { fadeIn: 0, offset, lastTarget: offset, fromVolume, transitionAt: this.context.currentTime });
+        Object.assign(prior, item, {
+          fadeIn: 0, offset, lastTarget: offset, fromVolume,
+          transitionAt: this.context.currentTime, transitionDuration: item.crossfadeDuration ?? 1.2
+        });
         return prior;
       }
       const track = { ...item, offset: 0, buffer: null, node: null, gain: null, cycle: -1, ended: false, lastTarget: 0, currentVolume: 0 };
@@ -97,8 +100,10 @@ export class WebAudioManager {
     });
     for (const track of previous) {
       if (reused.has(track)) continue;
-      if (track.continuity && track.node) this.retiring.push({ track, startedAt: this.context.currentTime, volume: track.currentVolume });
-      else this.stopTrack(track);
+      if (track.continuity && track.node) {
+        const nextTrack = entries.find(item => item.kind === track.kind);
+        this.retiring.push({ track, startedAt: this.context.currentTime, volume: track.currentVolume, duration: nextTrack?.crossfadeDuration ?? 1.2 });
+      } else this.stopTrack(track);
     }
   }
   position(track) {
@@ -140,7 +145,7 @@ export class WebAudioManager {
     if (!this.context) return;
     const ctx = this.context;
     this.retiring = this.retiring.filter(item => {
-      const remaining = Math.max(0, 1 - (ctx.currentTime - item.startedAt) / 1.2);
+      const remaining = Math.max(0, 1 - (ctx.currentTime - item.startedAt) / item.duration);
       if (!playing || black || levels[item.track.kind] === 0 || remaining <= 0) { this.stopTrack(item.track); return false; }
       if (item.track.gain) item.track.gain.gain.setTargetAtTime(item.volume * remaining, ctx.currentTime, .02);
       return true;
@@ -179,7 +184,8 @@ export class WebAudioManager {
         }
       }
       if (!track.node && !track.ended) this.startTrack(track, target);
-      const fadeIn = track.fadeIn && track.transitionAt == null ? Math.min(1, (time - start) / track.fadeIn) : 1;
+      const fadeIn = track.fadeIn && track.transitionAt == null
+        ? Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
       // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
       // 音樂允許 track.volume 超過 1 做額外增益（例如 lonely1 設為 1.3）
@@ -196,7 +202,7 @@ export class WebAudioManager {
       }
       if (volume === 0) track.transitionAt = null;
       if (track.transitionAt != null) {
-        const p = Math.min(1, (ctx.currentTime - track.transitionAt) / 1.2);
+        const p = Math.min(1, (ctx.currentTime - track.transitionAt) / (track.transitionDuration ?? 1.2));
         volume = track.fromVolume + (volume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
@@ -218,18 +224,19 @@ export class WebAudioManager {
       if (ready && !a.seeking && Number.isFinite(a.duration) && a.duration > 0 && Math.abs(a.currentTime - target) > 1.5) {
         try { a.currentTime = target; } catch (_) {}
       }
-      const fadeIn = fb.fadeIn && !fb.transitionAt ? Math.min(1, (time - start) / fb.fadeIn) : 1;
+      const fadeIn = fb.fadeIn && !fb.transitionAt
+        ? Math.min(1, (Date.now() - (fb.startedAt ?? Date.now())) / (fb.fadeIn * 1000)) : 1;
       const group = levels[fb.kind] ?? 1;
       // 音效與環境音只響應 levels.effects，不響應 masterVolume（總音量），避免過度縮放
       let targetVolume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (fb.volume ?? 1) * group * fadeIn));
       if (fb.transitionAt) {
-        const p = Math.min(1, (Date.now() - fb.transitionAt) / 1200);
+        const p = Math.min(1, (Date.now() - fb.transitionAt) / (fb.transitionDuration ?? 1200));
         targetVolume = fb.fromVolume + (targetVolume - fb.fromVolume) * p;
         if (p >= 1) fb.transitionAt = null;
       }
       a.volume = Math.max(0, Math.min(1, targetVolume));
       if (a.paused && (!fb.lastPlayAttempt || Date.now() - fb.lastPlayAttempt >= 1000)) {
-        fb.lastPlayAttempt = Date.now();
+        fb.lastPlayAttempt = Date.now(); fb.startedAt = fb.lastPlayAttempt;
         try { a.play()?.catch(() => {}); } catch (_) {}
       }
     }

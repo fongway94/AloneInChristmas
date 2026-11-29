@@ -35,9 +35,9 @@ const plan = {
   'unsent-draft': ['sad1', 1, [['rain', .02]], null],
   'friends-photos': ['sad1', 1, [['rain', .02]], null],
   'no-one-to-talk': ['sad1', 1, [], null],
-  'alarm-work': ['busy1', 1, [['rain', .03]], null],
-  'bills': ['busy1', 1, [['rain', .04]], null],
-  'life-stops-for-no-one': ['busy1', 1, [], null],
+  'alarm-work': ['busy1', 1.2, [['rain', .03]], null],
+  'bills': ['busy1', 1.2, [['rain', .04]], null],
+  'life-stops-for-no-one': ['busy1', 1.2, [], null],
   'family-call': ['sad2', 1, [['rain', .02]], null],
   'grief': ['sad2', 1, [['rain', .03]], null],
   'friends-whatsapp': ['lonely1', 1.3, [['rain', .015]], null],
@@ -58,8 +58,11 @@ export function withAudio(scene) {
   const entry = plan[scene.id];
   if (!entry) throw new Error(`缺少音频配置：${scene.id}`);
   const [theme, volume, ambient, synthTune] = entry;
-  const musicStart = scene.id === 'bench-meeting' ? 5 : 0;
-  const music = theme ? { name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true, fadeIn: 2, at: musicStart, volume } : null;
+  const smoothMusicTransitions = ['bench-meeting', 'friends-whatsapp', 'friends-arrive'].includes(scene.id);
+  const music = theme ? {
+    name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true,
+    fadeIn: smoothMusicTransitions ? 3 : 2, crossfadeDuration: smoothMusicTransitions ? 3 : 1.2, at: 0, volume
+  } : null;
   const ambienceStart = scene.id === 'bench-meeting' ? 5 : scene.id === 'friends-arrive' ? 3 : 0;
   const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, at: ambienceStart, volume: gain, kind: 'effects' }));
   const result = { volume: 1, music, ambience, synthTune, effects: (scene.audio?.effects || []).map(item => ({ ...item, name: scene.id === 'prayer' ? '预录祷告' : '预录旁白', kind: item.kind ?? 'voice' })) };
