@@ -299,6 +299,36 @@ if (!preview) {
     manager.next();
   });
 }
-if (!preview) window.addEventListener('keydown', event => {
-  if (event.key.toLowerCase() === 'f') { event.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
-});
+if (!preview) {
+  window.addEventListener('keydown', event => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'f' && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    if (['arrowleft', 'arrowright', 'f'].includes(key)) event.preventDefault();
+    if (key === 'arrowright') manager.next();
+    else if (key === 'arrowleft') manager.previous();
+    else if (key === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+}
+const launchedForFullscreen = !preview && new URLSearchParams(location.search).get('fullscreen') === '1';
+let fullscreenPrompt = null;
+function showFullscreenPrompt() {
+  if (!launchedForFullscreen || document.fullscreenElement || fullscreenPrompt) return;
+  fullscreenPrompt = document.createElement('button');
+  fullscreenPrompt.type = 'button'; fullscreenPrompt.className = 'fullscreen-prompt';
+  fullscreenPrompt.textContent = '点击进入全屏投影 · 或按 F';
+  fullscreenPrompt.addEventListener('click', () => document.documentElement.requestFullscreen().catch(() => {}));
+  root.append(fullscreenPrompt);
+}
+if (launchedForFullscreen) {
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) { fullscreenPrompt?.remove(); fullscreenPrompt = null; }
+    else showFullscreenPrompt();
+  });
+  const tryAutoFullscreen = () => document.documentElement.requestFullscreen().catch(showFullscreenPrompt);
+  if (document.readyState === 'complete') tryAutoFullscreen();
+  else window.addEventListener('load', tryAutoFullscreen, { once: true });
+}
