@@ -61,7 +61,39 @@ $('output-operator').addEventListener('click', () => {
   localAudio.update(time, state.playing && !faded, state.black || state.muted, state.volume ?? 1,
     { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 }, true);
 });
-$('open-stage').addEventListener('click', () => { const win = window.open('index.html', 'christmas-stage'); if (win) win.focus(); else alert('无法开启舞台视窗，请允许浏览器开启弹出视窗后重试。'); });
+let stageWindow = null;
+function setStageWindowOpen(isOpen) {
+  $('open-stage-label').textContent = isOpen ? '关闭舞台画面' : '打开舞台画面';
+  $('open-stage').querySelector('[aria-hidden="true"]').textContent = isOpen ? '×' : '↗';
+  $('open-stage').setAttribute('aria-pressed', String(isOpen));
+}
+$('open-stage').addEventListener('click', async () => {
+  if (stageWindow && !stageWindow.closed) {
+    stageWindow.close(); stageWindow = null; setStageWindowOpen(false); return;
+  }
+  // Open synchronously in the click gesture so popup blockers allow it; then use the
+  // Window Management API, when permitted, to move it to an attached secondary display.
+  let screensPromise = Promise.resolve(null);
+  try {
+    if (typeof window.getScreenDetails === 'function') screensPromise = window.getScreenDetails().catch(() => null);
+  } catch (_) {}
+  const win = window.open('index.html?fullscreen=1', 'christmas-stage', 'popup=yes');
+  if (!win) { alert('无法开启舞台视窗，请允许浏览器开启弹出视窗后重试。'); return; }
+  stageWindow = win; setStageWindowOpen(true);
+  const details = await screensPromise;
+  if (win.closed) { stageWindow = null; setStageWindowOpen(false); return; }
+  const target = details?.screens?.find(display => display !== details.currentScreen)
+    || details?.screens?.find(display => !display.isPrimary)
+    || details?.currentScreen || window.screen;
+  const left = target.availLeft ?? target.left ?? 0;
+  const top = target.availTop ?? target.top ?? 0;
+  const width = target.availWidth ?? target.width ?? window.screen.availWidth;
+  const height = target.availHeight ?? target.height ?? window.screen.availHeight;
+  try { win.moveTo(left, top); win.resizeTo(width, height); win.focus(); } catch (_) {}
+});
+window.setInterval(() => {
+  if (stageWindow?.closed) { stageWindow = null; setStageWindowOpen(false); }
+}, 500);
 window.addEventListener('keydown', event => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
   const key = event.key.toLowerCase();
