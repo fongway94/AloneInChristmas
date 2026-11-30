@@ -102,7 +102,14 @@ export class WebAudioManager {
       if (reused.has(track)) continue;
       if (track.continuity && track.node) {
         const nextTrack = entries.find(item => item.kind === track.kind);
-        this.retiring.push({ track, startedAt: this.context.currentTime, volume: track.currentVolume, duration: nextTrack?.crossfadeDuration ?? 1.2 });
+        const incomingMusic = track.kind === 'music' ? this.tracks.find(item => item.kind === 'music') : null;
+        this.retiring.push({
+          track, startedAt: this.context.currentTime, volume: track.currentVolume,
+          duration: nextTrack?.crossfadeDuration ?? 1.2,
+          // Keep the outgoing music audible until the replacement has actually started.
+          // Otherwise a slow fetch/decode lets its fade finish before the new track is ready.
+          waitingFor: incomingMusic
+        });
       } else this.stopTrack(track);
     }
   }
@@ -145,8 +152,15 @@ export class WebAudioManager {
     if (!this.context) return;
     const ctx = this.context;
     this.retiring = this.retiring.filter(item => {
+      if (!playing || black || levels[item.track.kind] === 0) { this.stopTrack(item.track); return false; }
+      if (item.waitingFor) {
+        const fallback = item.waitingFor.htmlFallback && this.fallbacks.get(item.waitingFor.src);
+        if (!item.waitingFor.node && (!fallback || fallback.audio.paused)) return true;
+        item.startedAt = ctx.currentTime;
+        item.waitingFor = null;
+      }
       const remaining = Math.max(0, 1 - (ctx.currentTime - item.startedAt) / item.duration);
-      if (!playing || black || levels[item.track.kind] === 0 || remaining <= 0) { this.stopTrack(item.track); return false; }
+      if (remaining <= 0) { this.stopTrack(item.track); return false; }
       if (item.track.gain) item.track.gain.gain.setTargetAtTime(item.volume * remaining, ctx.currentTime, .02);
       return true;
     });
@@ -184,8 +198,9 @@ export class WebAudioManager {
         }
       }
       if (!track.node && !track.ended) this.startTrack(track, target);
+      // Start audibly right away, then finish the configured fade instead of rising from silence.
       const fadeIn = track.fadeIn && track.transitionAt == null
-        ? Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
+        ? .35 + .65 * Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
       // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
       // 音樂允許 track.volume 超過 1 做額外增益（例如 lonely1 設為 1.3）
@@ -249,6 +264,7 @@ export class WebAudioManager {
       const failedList = [...this.failed].join(', ');
       return `部分音频已切 HTML Audio 后备播放：${failedList}`;
     }
+    if (this.retiring.some(item => item.track.node && item.track.currentVolume > 0)) return '过渡音乐播放中，正在载入下一段';
     if (this.tracks.some(t => this.failed.has(t.src))) return '部分音频加载失败，请检查网络';
     if (this.tracks.some(t => t.node && t.currentVolume > 0)) return '音频播放中';
     if (this.tracks.some(t => t.node)) return '当前分轨音量为零';

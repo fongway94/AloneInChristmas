@@ -26,12 +26,39 @@ audio.update(0,true,false); assert.equal(audio.tracks[0].node,resumed);
 audio.update(1,true,true); assert.equal(audio.tracks[0].node,null, '黑场静音');
 audio.update(2,true,false,1,{music:0,effects:1}); assert.equal(audio.tracks[0].currentVolume,0);
 audio.load({id:'third',audio:{music:{src:'other.mp3',continuity:'other',loop:true,volume:.2}}}); await flush();
-assert.ok(audio.retiring.length>0, '切换背景音保留短暂淡出'); ctx.currentTime += 2;audio.update(3,true,false); assert.equal(audio.retiring.length,0);
+assert.ok(audio.retiring.length>0, '切换背景音保留短暂淡出'); ctx.currentTime += 2; audio.update(3,true,false); audio.update(3,true,false); ctx.currentTime += 2; audio.update(3,true,false); assert.equal(audio.retiring.length,0);
 audio.stop(); assert.equal(audio.tracks.length,0);
 // 还在下载时切换到相邻画面：共享对象收到解码结果，不能永久静音。
 const delayed = new WebAudioManager(false, FakeContext); delayed.load(scene('a')); const first=delayed.tracks[0]; delayed.load(scene('b')); await flush();
 assert.equal(delayed.tracks[0],first); assert.ok(delayed.tracks[0].buffer); delayed.unlock(); delayed.update(1,true,false); assert.ok(delayed.tracks[0].node);
 delayed.stop();
+// If the next theme is still downloading, keep the outgoing theme audible until
+// the replacement has actually started, then begin the configured crossfade.
+const fetchBeforeBridge = globalThis.fetch;
+let releaseIncoming;
+globalThis.fetch = async src => {
+  if (src === 'incoming-theme.mp3') await new Promise(resolve => { releaseIncoming = resolve; });
+  return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};
+};
+const bridge = new WebAudioManager(false, FakeContext);
+const theme = (id, src) => ({id,audio:{music:{src,loop:true,continuity:id,volume:.5,crossfadeDuration:1.2}}});
+bridge.load(theme('outgoing-theme', 'outgoing-theme.mp3')); await flush();
+bridge.unlock(); bridge.update(0,true,false);
+const outgoingNode = bridge.tracks[0].node, outgoingGain = bridge.tracks[0].gain;
+bridge.load(theme('incoming-theme', 'incoming-theme.mp3'));
+assert.equal(bridge.retiring.length,1);
+assert.equal(bridge.retiring[0].waitingFor,bridge.tracks[0]);
+bridge.context.currentTime = 5; bridge.update(0,true,false);
+assert.ok(!outgoingNode.stopped, 'outgoing music remains active while the next buffer loads');
+assert.ok(Math.abs(outgoingGain.gain.value - .5) < .001, 'outgoing music is not faded to silence before replacement');
+releaseIncoming(); await new Promise(resolve => setTimeout(resolve,0)); await flush(); bridge.update(0,true,false);
+assert.ok(bridge.tracks[0].node, 'the incoming theme starts as soon as decoding completes');
+bridge.update(0,true,false);
+assert.equal(bridge.retiring[0].waitingFor,null, 'crossfade starts only after incoming playback begins');
+bridge.context.currentTime = 5.6; bridge.update(0,true,false);
+assert.ok(Math.abs(outgoingGain.gain.value - .25) < .01, 'outgoing theme fades from the actual replacement start');
+bridge.context.currentTime = 6.3; bridge.update(0,true,false);
+assert.equal(bridge.retiring.length,0); bridge.stop(); globalThis.fetch = fetchBeforeBridge;
 // 明确加大的背景音乐允许超过 1 倍增益（由实际 Web Audio 压缩器保护峰值）。
 const loudMusic = new WebAudioManager(false, FakeContext);
 loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volume:3}}}); await flush();
@@ -55,9 +82,9 @@ louderCall.stop();
 const lateFade = new WebAudioManager(false, FakeContext);
 lateFade.load({id:'late-fade',audio:{music:{src:'late-song.mp3',loop:true,continuity:'late-song',volume:.3,fadeIn:3,crossfadeDuration:3}}}); await flush();
 lateFade.unlock(); lateFade.context.currentTime = 30; lateFade.update(30,true,false);
-assert.equal(lateFade.tracks[0].currentVolume,0,'late-decoded music begins from silence');
+assert.ok(Math.abs(lateFade.tracks[0].currentVolume - .105) < .001,'late-decoded music starts audibly instead of from silence');
 lateFade.context.currentTime = 31; lateFade.update(31,true,false);
-assert.ok(lateFade.tracks[0].currentVolume > 0 && lateFade.tracks[0].currentVolume < .11,'late-decoded music fades from its true start');
+assert.ok(lateFade.tracks[0].currentVolume > .16 && lateFade.tracks[0].currentVolume < .18,'late-decoded music continues its fade from the audible start');
 lateFade.load({id:'next-theme',audio:{music:{src:'next-song.mp3',loop:true,continuity:'next-song',volume:.3,fadeIn:3,crossfadeDuration:3}}});
 assert.equal(lateFade.retiring[0].duration,3,'outgoing music shares the longer crossfade');
 lateFade.stop();

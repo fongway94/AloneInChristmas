@@ -88,8 +88,9 @@ export class AudioManager {
         }
         try { a.currentTime = target; track.lastSeek = Date.now(); track.started = true; } catch (_) {}
       }
+      // Begin at a clearly audible level; continue the gentle fade without a silent lead-in.
       const fadeIn = track.fadeIn && !track.transitionAt
-        ? Math.min(1, (Date.now() - (track.startedAt ?? Date.now())) / (track.fadeIn * 1000)) : 1;
+        ? .35 + .65 * Math.min(1, (Date.now() - (track.startedAt ?? Date.now())) / (track.fadeIn * 1000)) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
       // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
       // 音樂允許 track.volume 超過 1 做額外增益（例如 lonely1 設為 1.3）
