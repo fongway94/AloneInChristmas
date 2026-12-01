@@ -112,8 +112,33 @@ let state; manager.subscribe(value => {
   } else if (!selected && localSelected) localAudio.stop();
   localSelected = selected;
 });
+let lastUpcomingIndex = null;
+function renderUpcoming(index) {
+  if (lastUpcomingIndex === index) return;
+  lastUpcomingIndex = index;
+  const upcoming = scenes[index + 1];
+  const image = $('upcoming-image');
+  if (!upcoming) {
+    image.style.backgroundImage = 'radial-gradient(ellipse at 70% 35%, #303a32, #0c100e 70%)';
+    image.setAttribute('aria-label', '演出结束预览');
+    $('upcoming-act').textContent = index >= scenes.length ? '演出结束' : '已是最后画面';
+    $('upcoming-title').textContent = '黑场保持';
+    $('upcoming-subtitle').textContent = '当前演出没有更多画面。';
+    $('upcoming-cue').textContent = '最后一幕完成后，下一次推进将进入黑场。';
+    return;
+  }
+  image.style.backgroundImage = upcoming.background
+    ? `url(${JSON.stringify(upcoming.background)})`
+    : 'radial-gradient(ellipse at 50% 45%, #262b28, #000 72%)';
+  image.setAttribute('aria-label', `${upcoming.act}：${upcoming.title}`);
+  $('upcoming-act').textContent = upcoming.act;
+  $('upcoming-title').textContent = upcoming.title;
+  $('upcoming-subtitle').textContent = upcoming.subtitle || upcoming.description;
+  $('upcoming-cue').textContent = upcoming.description || upcoming.cue || '依照演员动作手动推进。';
+}
 function render() {
   const scene = scenes[state.index], selected = scene || scenes[0];
+  renderUpcoming(state.index);
   const time = scene ? Math.min(elapsed(state), scene.duration) : 0;
   $('current-heading').textContent = pad(scene ? state.index + 1 : 0);
   $('current-title').textContent = scene ? `${scene.act} · ${scene.title}` : state.index >= scenes.length ? '演出结束' : '等待开始';

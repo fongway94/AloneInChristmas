@@ -61,7 +61,7 @@ export function withAudio(scene) {
   const smoothMusicTransitions = ['bench-meeting', 'friends-whatsapp', 'friends-arrive'].includes(scene.id);
   const music = theme ? {
     name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true,
-    fadeIn: smoothMusicTransitions ? 3 : 2, crossfadeDuration: smoothMusicTransitions ? 3 : 1.2, at: 0, volume
+    fadeIn: smoothMusicTransitions ? 3 : 2.4, crossfadeDuration: smoothMusicTransitions ? 3 : 2.4, at: 0, volume
   } : null;
   const ambienceStart = scene.id === 'bench-meeting' ? 5 : scene.id === 'friends-arrive' ? 3 : 0;
   const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, at: ambienceStart, volume: gain, kind: 'effects' }));

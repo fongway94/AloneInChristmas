@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101414"><title>演出控制台 · 一个人的圣诞</title><link rel="stylesheet" href="assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="css/operator.css?v=remove-export1"></head>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101414"><title>演出控制台 · 一个人的圣诞</title><link rel="stylesheet" href="assets/fonts/noto-sans-sc/index.css"><link rel="stylesheet" href="css/operator.css?v=next-preview-crossfade1"></head>
 <body>
 <div class="app-shell">
   <aside class="sidebar">
@@ -22,6 +22,14 @@
           <div class="monitor-footer"><div class="monitor-scene"><span class="scene-dot"></span><div><small>目前画面</small><strong id="current-title">等待开始</strong></div></div><div class="monitor-time"><span id="elapsed">00:00</span><span class="time-divider">/</span><span id="duration">00:40</span></div></div>
           <div class="progress-track"><div id="progress"></div></div>
           <div class="progress-labels"><span id="status-text">准备就绪</span><span>环境微动，等待手动推进</span></div>
+          <section class="upcoming-preview" aria-labelledby="upcoming-heading">
+            <div class="upcoming-heading"><div><span class="section-kicker">预览提示</span><h3 id="upcoming-heading">下一画面</h3></div><span class="upcoming-badge">NEXT</span></div>
+            <div id="upcoming-card" class="upcoming-card">
+              <div id="upcoming-image" class="upcoming-image" role="img" aria-label="下一画面场景预览"></div>
+              <div class="upcoming-copy"><span id="upcoming-act" class="upcoming-act">待命</span><h4 id="upcoming-title">准备就绪</h4><p id="upcoming-subtitle">开始演出后，这里会显示下一画面预览。</p></div>
+            </div>
+            <p id="upcoming-cue" class="upcoming-cue">按「下一个画面」开始序幕。</p>
+          </section>
         </section>
         <section class="control-panel panel"><div class="panel-heading"><div><span class="section-kicker">演出操作</span><h2>播放控制</h2></div><span class="control-icon">⌘</span></div><p class="control-description">请依照演员的动作推进，画面不会自动跳到下一段。</p>
           <label class="cue-select-label" for="cue-select">快速选择画面</label><select id="cue-select" class="cue-select"><option value="-1">待命</option></select><div class="primary-controls"><button id="previous" class="control-button previous"><span class="button-icon">←</span><span>上一个画面<small>返回上一段</small></span><kbd>←</kbd></button><button id="next" class="control-button next"><span class="button-icon">→</span><span>下一个画面<small>开始 / 推进画面</small></span><kbd>→</kbd></button></div>
@@ -34,4 +42,4 @@
       <footer><span>一个人的圣诞 <i>·</i> 舞台视觉系统</span><span>为每一个值得被看见的瞬间</span></footer>
     </div>
   </main>
-</div><script type="module" src="js/operatorController.js?v=remove-export1"></script></body></html>
+</div><script type="module" src="js/operatorController.js?v=next-preview-crossfade1"></script></body></html>

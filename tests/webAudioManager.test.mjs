@@ -26,7 +26,7 @@ audio.update(0,true,false); assert.equal(audio.tracks[0].node,resumed);
 audio.update(1,true,true); assert.equal(audio.tracks[0].node,null, '黑场静音');
 audio.update(2,true,false,1,{music:0,effects:1}); assert.equal(audio.tracks[0].currentVolume,0);
 audio.load({id:'third',audio:{music:{src:'other.mp3',continuity:'other',loop:true,volume:.2}}}); await flush();
-assert.ok(audio.retiring.length>0, '切换背景音保留短暂淡出'); ctx.currentTime += 2; audio.update(3,true,false); audio.update(3,true,false); ctx.currentTime += 2; audio.update(3,true,false); assert.equal(audio.retiring.length,0);
+assert.ok(audio.retiring.length>0, '切换背景音保留短暂淡出'); ctx.currentTime += 2; audio.update(3,true,false); audio.update(3,true,false); ctx.currentTime += 2.5; audio.update(3,true,false); assert.equal(audio.retiring.length,0);
 audio.stop(); assert.equal(audio.tracks.length,0);
 // 还在下载时切换到相邻画面：共享对象收到解码结果，不能永久静音。
 const delayed = new WebAudioManager(false, FakeContext); delayed.load(scene('a')); const first=delayed.tracks[0]; delayed.load(scene('b')); await flush();
@@ -53,10 +53,13 @@ assert.ok(!outgoingNode.stopped, 'outgoing music remains active while the next b
 assert.ok(Math.abs(outgoingGain.gain.value - .5) < .001, 'outgoing music is not faded to silence before replacement');
 releaseIncoming(); await new Promise(resolve => setTimeout(resolve,0)); await flush(); bridge.update(0,true,false);
 assert.ok(bridge.tracks[0].node, 'the incoming theme starts as soon as decoding completes');
+assert.equal(bridge.tracks[0].currentVolume,0,'incoming track waits at silence until the matched crossfade begins');
 bridge.update(0,true,false);
 assert.equal(bridge.retiring[0].waitingFor,null, 'crossfade starts only after incoming playback begins');
+assert.equal(bridge.tracks[0].currentVolume,0,'both tracks begin the crossfade together from the replacement onset');
 bridge.context.currentTime = 5.6; bridge.update(0,true,false);
 assert.ok(Math.abs(outgoingGain.gain.value - .25) < .01, 'outgoing theme fades from the actual replacement start');
+assert.ok(Math.abs(bridge.tracks[0].currentVolume - .25) < .01, 'incoming theme rises smoothly in sync with outgoing fade');
 bridge.context.currentTime = 6.3; bridge.update(0,true,false);
 assert.equal(bridge.retiring.length,0); bridge.stop(); globalThis.fetch = fetchBeforeBridge;
 // 明确加大的背景音乐允许超过 1 倍增益（由实际 Web Audio 压缩器保护峰值）。

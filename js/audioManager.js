@@ -47,16 +47,31 @@ export class AudioManager {
     for (const track of previous) {
       if (reused.has(track)) continue;
       if (track.continuity && !track.audio.paused) {
-        const nextTrack = entries.find(item => item.kind === track.kind);
-        this.retiring.push({ audio: track.audio, kind: track.kind, volume: track.audio.volume, startedAt: Date.now(), duration: (nextTrack?.crossfadeDuration ?? 1.2) * 1000 });
+        const nextTrack = this.tracks.find(item => item.kind === track.kind);
+        const configuredNext = entries.find(item => item.kind === track.kind);
+        const duration = (configuredNext?.crossfadeDuration ?? 2.4) * 1000;
+        if (nextTrack) nextTrack.pendingCrossfade = true;
+        this.retiring.push({ audio: track.audio, kind: track.kind, volume: track.audio.volume, startedAt: Date.now(), duration, waitingFor: nextTrack });
       } else { track.audio.pause(); track.audio.src = ''; }
     }
   }
   update(time, playing, black, masterVolume = 1, levels = {}, userGesture = false) {
     // 不同音乐／环境音切换时短暂交叉淡化，避免切画面时突然中断。
     this.retiring = this.retiring.filter(track => {
+      if (!playing || black || levels[track.kind] === 0) { track.audio.pause(); track.audio.src = ''; return false; }
+      if (track.waitingFor) {
+        const incomingAudio = track.waitingFor.audio;
+        const ready = !incomingAudio.paused && (typeof incomingAudio.readyState !== 'number' || incomingAudio.readyState >= 2);
+        if (!ready) return true;
+        track.startedAt = Date.now();
+        track.waitingFor.pendingCrossfade = false;
+        track.waitingFor.fromVolume = 0;
+        track.waitingFor.transitionAt = track.startedAt;
+        track.waitingFor.transitionDuration = track.duration;
+        track.waitingFor = null;
+      }
       const remaining = Math.max(0, 1 - (Date.now() - track.startedAt) / track.duration);
-      if (!playing || black || levels[track.kind] === 0 || remaining <= 0) { track.audio.pause(); track.audio.src = ''; return false; }
+      if (remaining <= 0) { track.audio.pause(); track.audio.src = ''; return false; }
       track.audio.volume = Math.max(0, Math.min(1, track.volume * remaining)); return true;
     });
     for (const track of this.tracks) {
@@ -89,7 +104,7 @@ export class AudioManager {
         try { a.currentTime = target; track.lastSeek = Date.now(); track.started = true; } catch (_) {}
       }
       // Begin at a clearly audible level; continue the gentle fade without a silent lead-in.
-      const fadeIn = track.fadeIn && !track.transitionAt
+      const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && !track.transitionAt
         ? .35 + .65 * Math.min(1, (Date.now() - (track.startedAt ?? Date.now())) / (track.fadeIn * 1000)) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
       // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
