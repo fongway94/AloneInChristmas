@@ -51,17 +51,19 @@ const plan = {
   'testimony-talk': ['lonely2', 1, [['street', .015]], null],
   'encouragement': ['jesusLove', 1, [['street', .02]], null],
   'friends-arrive': ['jesusLove', 3, [['street', .025]], null],
-  'ending': ['jesusLove', 1, [['ocean', .03]], null]
+  'ending': ['jesusLove', 3, [['ocean', .03]], null],
+  'ending-blackout': ['jesusLove', 3, [], null]
 };
 function fx(name, at, volume, extra = {}) { return { src: effects[name], name: effectNames[name], at, volume, kind: 'effects', ...extra }; }
 export function withAudio(scene) {
   const entry = plan[scene.id];
   if (!entry) throw new Error(`缺少音频配置：${scene.id}`);
   const [theme, volume, ambient, synthTune] = entry;
-  const smoothMusicTransitions = ['bench-meeting', 'friends-whatsapp', 'friends-arrive'].includes(scene.id);
+  const smoothMusicTransitions = ['bench-meeting', 'friends-whatsapp', 'friends-arrive', 'ending', 'ending-blackout'].includes(scene.id);
   const music = theme ? {
     name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true,
-    fadeIn: smoothMusicTransitions ? 3 : 2.4, crossfadeDuration: smoothMusicTransitions ? 3 : 2.4, at: 0, volume
+    fadeIn: smoothMusicTransitions ? 3 : 2.4, crossfadeDuration: smoothMusicTransitions ? 3 : 2.4, at: 0, volume,
+    ...(scene.id === 'ending-blackout' ? { end: scene.duration, fadeOut: scene.duration } : {})
   } : null;
   const ambienceStart = scene.id === 'bench-meeting' ? 5 : scene.id === 'friends-arrive' ? 3 : 0;
   const ambience = ambient.map(([name, gain]) => ({ name: ambienceNames[name], src: ambienceFiles[name], continuity: `ambience-${name}`, loop: true, fadeIn: 2, at: ambienceStart, volume: gain, kind: 'effects' }));

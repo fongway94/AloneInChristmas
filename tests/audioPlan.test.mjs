@@ -25,4 +25,4 @@ assert.equal(prologue.id, 'opening-narration');
 assert.equal(prologue.audio.music, null);
 assert.equal(prologue.audio.effects.length, 2);
 assert.equal(scenes.find(s=>s.id==='prayer').audio.effects.filter(e=>e.kind==='voice').length, 5);
-console.log('20 个画面音频配置、素材、讯息同步及序幕旁白测试通过。');
+console.log('21 个画面音频配置、素材、讯息同步及序幕旁白测试通过。');

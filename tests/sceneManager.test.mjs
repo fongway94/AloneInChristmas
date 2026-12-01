@@ -11,20 +11,24 @@ globalThis.BroadcastChannel = undefined;
 let now = 1000000; Date.now = () => now;
 const { SceneManager, elapsed, scenes } = await import('../js/sceneManager.js');
 assert.equal(new Set(scenes.map(s => s.act)).size, 10);
-assert.equal(scenes.length, 20);
+assert.equal(scenes.length, 21);
 assert.equal(scenes[0].id, 'opening-narration');
 assert.equal(scenes[0].type, 'opening');
 assert.equal(scenes[0].background, '');
 assert.ok(scenes.slice(1, -1).every(s => !s.background || s.background.startsWith('assets/images/')));
 assert.ok(scenes.filter(s => /第六幕|第七幕|第八幕/.test(s.act)).length >= 4);
-assert.equal(scenes.at(-1).motion.preset, 'embrace');
-assert.equal(scenes.at(-1).background, 'assets/images/ending-embrace.png');
+assert.equal(scenes.at(-2).motion.preset, 'embrace');
+assert.equal(scenes.at(-2).background, 'assets/images/ending-embrace.png');
+assert.equal(scenes.at(-1).id, 'ending-blackout');
+assert.equal(scenes.at(-1).type, 'blackout');
+assert.equal(scenes.at(-1).background, '');
+assert.equal(scenes.at(-1).motion.preset, 'none');
 assert.equal(scenes.find(s => s.id === 'testimony-talk').motion.preset, 'bench');
 assert.equal(scenes.find(s => s.id === 'friends-photos').posts.length, 3);
 assert.deepEqual(scenes.find(s => s.id === 'alarm-work').notifications.map(n => n.receivedAt), ['08:35', '09:40', '11:15', '13:20', '14:50']);
 assert.deepEqual(scenes.find(s => s.id === 'friends-whatsapp').messages.map(m => m.sender), ['朋友A', '朋友B', '朋友C', '朋友D']);
 assert.ok(!scenes.some(s => s.id === 'encounter'));
-assert.match(scenes.at(-1).caption, /因为耶稣爱你/);
+assert.match(scenes.find(s => s.id === 'ending').caption, /因为耶稣爱你/);
 assert.equal(scenes.find(s => s.id === 'prayer').audio.effects[0].src, 'Music/male3.mp4');
 assert.equal(new Set(scenes.map(s => s.id)).size, scenes.length);
 for (const scene of scenes) {
@@ -33,7 +37,7 @@ for (const scene of scenes) {
   assert.ok(!scene.notifications || scene.notifications.every((n, i, all) => n.at < scene.duration && (i === 0 || n.at >= all[i - 1].at)));
   assert.ok(!scene.messages || scene.messages.every((n, i, all) => n.at < scene.duration && (i === 0 || n.at >= all[i - 1].at)));
 }
-assert.match(scenes.at(-1).caption, /耶稣爱你/);
+assert.match(scenes.find(s => s.id === 'ending').caption, /耶稣爱你/);
 const operator = new SceneManager(), stage = new SceneManager();
 assert.equal(stage.state.index, -1);
 operator.next(); assert.equal(stage.state.index, 0); assert.equal(stage.state.playing, true);
@@ -51,7 +55,9 @@ now += (scenes[0].duration + 10) * 1000; assert.equal(stage.state.index, 0); // 
 operator.togglePlay(); const held = elapsed(stage.state); assert.equal(stage.state.playing, false); now += 10000; assert.equal(elapsed(stage.state), held);
 operator.togglePlay(); assert.equal(stage.state.playing, true);
 operator.next(); assert.equal(stage.state.index, 1);
-operator.go(scenes.length - 1); now += (scenes.at(-1).duration + 10) * 1000; assert.equal(stage.state.index, scenes.length - 1);
+operator.go(scenes.length - 2); now += (scenes.at(-2).duration + 10) * 1000; assert.equal(stage.state.index, scenes.length - 2);
+operator.next(); assert.equal(stage.state.index, scenes.length - 1); assert.equal(stage.state.playing, true, 'the black-screen outro is an active manual scene');
+now += (scenes.at(-1).duration + 1) * 1000; assert.equal(stage.state.index, scenes.length - 1, 'blackout waits for the operator after the fade');
 operator.next(); assert.equal(stage.state.index, scenes.length); assert.equal(stage.state.playing, false);
 operator.previous(); assert.equal(stage.state.index, scenes.length - 1); assert.equal(elapsed(stage.state), 0);
 console.log('场景状态、暂停、重播、黑屏、结束保持及存储事件同步测试通过。');

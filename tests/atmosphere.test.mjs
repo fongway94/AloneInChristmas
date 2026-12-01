@@ -19,5 +19,9 @@ for (const preset of ['rain-left', 'rain-right', 'rain-middle', 'street', 'bench
   canvas.ops.length = 0; animation.draw(9); assert.notEqual(JSON.stringify(canvas.ops), first, `${preset}: 必须随时间变化`);
   assert.equal(canvas.width, 960); assert.equal(canvas.height, 540);
 }
-assert.ok(scenes.every(scene => ['rain-left', 'rain-right', 'rain-middle', 'street', 'bench', 'fireworks', 'sea', 'embrace'].includes(scene.motion.preset)));
-console.log('八种环境动态、跨画面同步与全部场景设定测试通过。');
+assert.ok(scenes.every(scene => ['rain-left', 'rain-right', 'rain-middle', 'street', 'bench', 'fireworks', 'sea', 'embrace', 'none'].includes(scene.motion.preset)));
+const blackoutCanvas = fakeCanvas(), blackout = createAtmosphere(blackoutCanvas, { preset: 'none', intensity: 0 });
+blackout.draw(0); const blackFrame = JSON.stringify(blackoutCanvas.ops);
+blackoutCanvas.ops.length = 0; blackout.draw(12);
+assert.equal(JSON.stringify(blackoutCanvas.ops), blackFrame, 'the dedicated blackout scene has no moving light effects');
+console.log('八种环境动态、黑场与所有场景动态设置测试通过。');
