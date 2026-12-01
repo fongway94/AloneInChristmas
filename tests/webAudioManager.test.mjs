@@ -91,6 +91,15 @@ assert.ok(lateFade.tracks[0].currentVolume > .16 && lateFade.tracks[0].currentVo
 lateFade.load({id:'next-theme',audio:{music:{src:'next-song.mp3',loop:true,continuity:'next-song',volume:.3,fadeIn:3,crossfadeDuration:3}}});
 assert.equal(lateFade.retiring[0].duration,3,'outgoing music shares the longer crossfade');
 lateFade.stop();
+const closingFade = new WebAudioManager(false, FakeContext);
+closingFade.load({id:'closing-blackout',audio:{music:{src:'closing-theme.mp3',loop:true,volume:.8,end:8,fadeOut:8}}}); await flush();
+closingFade.unlock(); closingFade.update(0,true,false);
+assert.equal(closingFade.tracks[0].currentVolume,.8,'blackout begins at the same full music gain');
+closingFade.update(4,true,false);
+assert.ok(Math.abs(closingFade.tracks[0].currentVolume-.4)<.001,'music is halfway faded at the middle of the black scene');
+closingFade.update(8,true,false);
+assert.equal(closingFade.tracks[0].node,null,'music stops after the full eight-second fade');
+closingFade.stop();
 globalThis.fetch = originalFetch;
 console.log('Web Audio 解锁、分轨、暂停黑场、连续播放、切换淡化及延迟解码测试通过。');
 // iOS 兼容手势：在 resume 的同时启动一个静音缓冲，不能产生可闻提示声。

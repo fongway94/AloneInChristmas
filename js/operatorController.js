@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=audio3';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=ending-fade1';
 import { createAudioManager } from './createAudioManager.js?v=audio3';
 const manager = new SceneManager();
 const localAudio = createAudioManager();

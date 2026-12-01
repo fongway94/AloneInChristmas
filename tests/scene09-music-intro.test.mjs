@@ -21,4 +21,14 @@ for (const track of [scene.audio.music, ...scene.audio.ambience, ...scene.audio.
   assert.ok(existsSync(track.src), `missing scene 9 audio asset: ${track.src}`);
 }
 assert.equal(scene.duration, 29, 'duration leaves room for the delayed ending recording');
-console.log('Scene 9 music intro, delayed dialogue, boosted music, and asset paths verified.');
+const ending = scenes.find(item => item.id === 'ending');
+const blackout = scenes.find(item => item.id === 'ending-blackout');
+assert.equal(ending.audio.music.volume, 3, 'final captions keep the same peak music gain as friends arriving');
+assert.equal(ending.audio.music.src, scene.audio.music.src, 'the hope theme continues through the final captions');
+assert.ok(blackout, 'a dedicated pure-black scene follows the final caption');
+assert.equal(blackout.type, 'blackout');
+assert.equal(blackout.background, '');
+assert.equal(blackout.audio.music.volume, ending.audio.music.volume, 'music level stays consistent into blackout');
+assert.equal(blackout.audio.music.fadeOut, blackout.duration, 'music fades across the entire blackout scene');
+assert.equal(blackout.audio.music.end, blackout.duration, 'music stops after the blackout fade is complete');
+console.log('Scene 9 ending gain, final blackout, and timed music fade verified.');

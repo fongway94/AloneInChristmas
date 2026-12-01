@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { scenes } from '../scenes/index.js';
 
-for (const id of ['bench-meeting', 'friends-whatsapp', 'friends-arrive']) {
+for (const id of ['bench-meeting', 'friends-whatsapp', 'friends-arrive', 'ending', 'ending-blackout']) {
   const scene = scenes.find(item => item.id === id);
   assert.equal(scene.audio.music.at, 0, `${id} music begins at scene time zero`);
   assert.equal(scene.audio.music.fadeIn, 3, `${id} music has a gentle three-second fade-in`);
