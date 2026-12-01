@@ -205,7 +205,17 @@ function build(scene) {
   root.append(layer);
   return { layer, phone, cards, caption, motion, lightReveal, motionFrame: null };
 }
-manager.subscribe(value => { state = value; if (currentIndex !== value.index || currentRun !== value.runId) { currentIndex = value.index; currentRun = value.runId; const scene = scenes[currentIndex]; view = build(scene); audio.load(scene); preloadNextScene(currentIndex); xmasSynth.stop(); if (scene.synthTune && value.playing && !value.black && !value.muted && value.audioOutput !== 'operator') xmasSynth.play(scene.synthTune, 0.12); } if (!value.playing || value.muted) { audio.update(0, false, true); xmasSynth.setVolume(0); } else if (value.audioOutput !== 'operator' && scenes[value.index]?.synthTune) { xmasSynth.setVolume(0.12); } });
+manager.subscribe(value => {
+  state = value;
+  if (currentIndex !== value.index || currentRun !== value.runId) {
+    currentIndex = value.index; currentRun = value.runId;
+    const scene = scenes[currentIndex];
+    view = build(scene); audio.load(scene); preloadNextScene(currentIndex); xmasSynth.stop();
+    if (scene?.synthTune && value.playing && !value.black && !value.muted && value.audioOutput !== 'operator') xmasSynth.play(scene.synthTune, 0.12);
+  }
+  if (!value.playing || value.muted) { audio.update(0, false, true); xmasSynth.setVolume(0); }
+  else if (value.audioOutput !== 'operator' && scenes[value.index]?.synthTune) xmasSynth.setVolume(0.12);
+});
 function frame() {
   const scene = scenes[state.index];
   if (scene && view) {
@@ -319,16 +329,25 @@ function showFullscreenPrompt() {
   if (!launchedForFullscreen || document.fullscreenElement || fullscreenPrompt) return;
   fullscreenPrompt = document.createElement('button');
   fullscreenPrompt.type = 'button'; fullscreenPrompt.className = 'fullscreen-prompt';
-  fullscreenPrompt.textContent = '点击进入全屏投影 · 或按 F';
-  fullscreenPrompt.addEventListener('click', () => document.documentElement.requestFullscreen().catch(() => {}));
+  fullscreenPrompt.textContent = '点击此处进入全屏投影 · 或按 F';
+  fullscreenPrompt.addEventListener('click', () => {
+    if (typeof document.documentElement.requestFullscreen !== 'function') return;
+    document.documentElement.requestFullscreen().catch(() => {});
+  });
   root.append(fullscreenPrompt);
 }
 if (launchedForFullscreen) {
+  // Make the browser's user-gesture fallback visible immediately; auto-fullscreen
+  // is only a best-effort attempt and is commonly blocked in newly opened windows.
+  showFullscreenPrompt();
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement) { fullscreenPrompt?.remove(); fullscreenPrompt = null; }
     else showFullscreenPrompt();
   });
-  const tryAutoFullscreen = () => document.documentElement.requestFullscreen().catch(showFullscreenPrompt);
+  const tryAutoFullscreen = () => {
+    if (typeof document.documentElement.requestFullscreen !== 'function') return;
+    document.documentElement.requestFullscreen().catch(showFullscreenPrompt);
+  };
   if (document.readyState === 'complete') tryAutoFullscreen();
   else window.addEventListener('load', tryAutoFullscreen, { once: true });
 }
