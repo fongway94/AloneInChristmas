@@ -9,7 +9,7 @@ for (const scene of scenes) {
     assert.ok(existsSync(track.src), `${scene.id}: 缺少 ${track.src}`);
     if (track === scene.audio.music) {
       assert.ok(track.fadeIn >= 2.4, `${scene.id} music fades in smoothly`);
-      assert.ok(track.crossfadeDuration >= 2.4, `${scene.id} music crossfades smoothly`);
+      assert.equal(track.crossfadeDuration, 1.2, `${scene.id} music crossfades quickly so the incoming scene reaches full volume sooner`);
     }
     const maxTrackVolume = track === scene.audio.music ? 3 : track.kind === 'voice' ? 20 : 1;
     assert.ok((track.volume ?? 1) >= 0 && (track.volume ?? 1) <= maxTrackVolume);

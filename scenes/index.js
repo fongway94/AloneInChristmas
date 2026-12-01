@@ -7,8 +7,8 @@ import actFive from './scene05.js';
 import actSix from './scene06.js';
 import actSeven from './scene07.js';
 import actEight from './scene08.js';
-import actNine from './scene09.js?v=ending-fade2';
-import { withAudio } from './audioPlan.js?v=ending-fade2';
+import actNine from './scene09.js?v=music-crossfade-fast1';
+import { withAudio } from './audioPlan.js?v=music-crossfade-fast1';
 const all = [...prologue, ...actOne, ...actTwo, ...actThree, ...actFour, ...actFive, ...actSix, ...actSeven, ...actEight, ...actNine];
 function defaultMotion(scene) {
   if (scene.background.includes('penang-bills')) return { preset: 'rain-left', intensity: .85 };
