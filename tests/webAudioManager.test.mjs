@@ -5,6 +5,7 @@ class FakeContext {
   resume() { this.state = 'running'; return Promise.resolve(); }
   decodeAudioData() { return Promise.resolve({duration: 10}); }
   createGain() { return { gain: { setValueAtTime(v) { this.value = v; }, setTargetAtTime(v) { this.value = v; } }, connect() {}, disconnect() {} }; }
+  createDynamicsCompressor() { return { threshold:{value:0}, knee:{value:0}, ratio:{value:0}, attack:{value:0}, release:{value:0}, connect() {}, disconnect() {} }; }
   createBufferSource() {
     const node = { playbackRate: {value:1}, detune: {value:0}, connect() {}, disconnect() {}, start(when, offset) { this.started = true; this.offset = offset; }, stop() { this.stopped = true; }, onended: null };
     this.created.push(node); return node;
@@ -73,6 +74,7 @@ slowVoice.load({id:'slow-voice',audio:{effects:[{src:'slow.mp3',at:0,volume:1,ki
 slowVoice.unlock(); slowVoice.update(0,true,false);
 const slowTrack = slowVoice.tracks[0];
 assert.equal(slowTrack.node.playbackRate.value,.96,'speech reads 4% slower');
+assert.equal(slowTrack.outputGain.gain.value,.7,'prerecorded voices receive a post-compressor -3 dB output trim');
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();
