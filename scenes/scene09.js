@@ -23,7 +23,7 @@ export default [
     ] },
   { ...base, id: 'ending', type: 'closing', title: '结尾字幕', subtitle: '因为耶稣爱你', duration: 12, background: 'assets/images/ending-embrace.png', motion: { preset: 'embrace', intensity: .8 }, warmth: .12, caption: '这个圣诞节，也许你的世界仍有黑暗……\n\n但有一道光，从未离开。\n\n✨ 因为耶稣爱你。', captionAt: 1,
     description: '柔和光芒中的人物张开双臂，最后一句字幕保持。',
-    cue: '盼望主题音乐保持高昂，众人向观众微笑。停留至少8秒后，手动推进至黑场。' },
+    cue: '盼望主题音乐持续播放，不淡出、不停止；众人向观众微笑。停留至少8秒后，手动推进至黑场。' },
   { ...base, id: 'ending-blackout', type: 'blackout', title: '谢幕黑场', subtitle: '音乐渐弱', duration: 8, background: '', motion: { preset: 'none', intensity: 0 },
     description: '最后字幕后进入全黑画面；盼望主题音乐在黑场中平滑淡出。',
     cue: '此画面保持纯黑，盼望主题音乐在8秒内淡出。音乐结束后再手动推进，结束演出。' }
