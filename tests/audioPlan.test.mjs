@@ -7,6 +7,10 @@ for (const scene of scenes) {
   assert.ok(scene.audio.summary, `${scene.id} 缺少音频提示`);
   for (const track of [scene.audio.music, ...(scene.audio.ambience || []), ...(scene.audio.effects || [])].filter(Boolean)) {
     assert.ok(existsSync(track.src), `${scene.id}: 缺少 ${track.src}`);
+    if (track === scene.audio.music) {
+      assert.ok(track.fadeIn >= 2.4, `${scene.id} music fades in smoothly`);
+      assert.ok(track.crossfadeDuration >= 2.4, `${scene.id} music crossfades smoothly`);
+    }
     const maxTrackVolume = track === scene.audio.music ? 3 : track.kind === 'voice' ? 20 : 1;
     assert.ok((track.volume ?? 1) >= 0 && (track.volume ?? 1) <= maxTrackVolume);
     assert.ok((track.at ?? 0) < scene.duration);

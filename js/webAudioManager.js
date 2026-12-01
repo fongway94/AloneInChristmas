@@ -102,13 +102,13 @@ export class WebAudioManager {
       if (reused.has(track)) continue;
       if (track.continuity && track.node) {
         const nextTrack = entries.find(item => item.kind === track.kind);
-        const incomingMusic = track.kind === 'music' ? this.tracks.find(item => item.kind === 'music') : null;
+        const incomingTrack = this.tracks.find(item => item.kind === track.kind);
+        const duration = nextTrack?.crossfadeDuration ?? 2.4;
+        if (incomingTrack) incomingTrack.pendingCrossfade = true;
         this.retiring.push({
-          track, startedAt: this.context.currentTime, volume: track.currentVolume,
-          duration: nextTrack?.crossfadeDuration ?? 1.2,
-          // Keep the outgoing music audible until the replacement has actually started.
-          // Otherwise a slow fetch/decode lets its fade finish before the new track is ready.
-          waitingFor: incomingMusic
+          track, startedAt: this.context.currentTime, volume: track.currentVolume, duration,
+          // Keep outgoing audio audible until replacement playback is actually ready.
+          waitingFor: incomingTrack
         });
       } else this.stopTrack(track);
     }
@@ -154,10 +154,21 @@ export class WebAudioManager {
     this.retiring = this.retiring.filter(item => {
       if (!playing || black || levels[item.track.kind] === 0) { this.stopTrack(item.track); return false; }
       if (item.waitingFor) {
-        const fallback = item.waitingFor.htmlFallback && this.fallbacks.get(item.waitingFor.src);
-        if (!item.waitingFor.node && (!fallback || fallback.audio.paused)) return true;
+        const incoming = item.waitingFor;
+        const fallback = incoming.htmlFallback && this.fallbacks.get(incoming.src);
+        const fallbackReady = fallback && !fallback.audio.paused
+          && (typeof fallback.audio.readyState !== 'number' || fallback.audio.readyState >= 2);
+        if (!incoming.node && !fallbackReady) return true;
         item.startedAt = ctx.currentTime;
         item.waitingFor = null;
+        incoming.pendingCrossfade = false;
+        incoming.fromVolume = 0;
+        incoming.transitionAt = ctx.currentTime;
+        incoming.transitionDuration = item.duration;
+        if (fallbackReady) {
+          fallback.pendingCrossfade = false; fallback.fromVolume = 0;
+          fallback.transitionAt = Date.now(); fallback.transitionDuration = item.duration * 1000;
+        }
       }
       const remaining = Math.max(0, 1 - (ctx.currentTime - item.startedAt) / item.duration);
       if (remaining <= 0) { this.stopTrack(item.track); return false; }
@@ -169,7 +180,9 @@ export class WebAudioManager {
       if (track.htmlFallback) continue;
       if (!track.buffer && this.failed.has(track.src)) {
         track.htmlFallback = true;
-        this.fallbacks.set(track.src, this.makeFallback(track));
+        const fallback = this.makeFallback(track);
+        fallback.pendingCrossfade = !!track.pendingCrossfade;
+        this.fallbacks.set(track.src, fallback);
         console.warn('[AloneInChristmas] 已启用 HTML Audio 后备播放：' + track.src);
       }
     }
@@ -199,7 +212,7 @@ export class WebAudioManager {
       }
       if (!track.node && !track.ended) this.startTrack(track, target);
       // Start audibly right away, then finish the configured fade instead of rising from silence.
-      const fadeIn = track.fadeIn && track.transitionAt == null
+      const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && track.transitionAt == null
         ? .35 + .65 * Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
       // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
@@ -239,7 +252,7 @@ export class WebAudioManager {
       if (ready && !a.seeking && Number.isFinite(a.duration) && a.duration > 0 && Math.abs(a.currentTime - target) > 1.5) {
         try { a.currentTime = target; } catch (_) {}
       }
-      const fadeIn = fb.fadeIn && !fb.transitionAt
+      const fadeIn = fb.pendingCrossfade ? 0 : fb.fadeIn && !fb.transitionAt
         ? Math.min(1, (Date.now() - (fb.startedAt ?? Date.now())) / (fb.fadeIn * 1000)) : 1;
       const group = levels[fb.kind] ?? 1;
       // 音效與環境音只響應 levels.effects，不響應 masterVolume（總音量），避免過度縮放

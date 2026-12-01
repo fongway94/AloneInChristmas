@@ -24,6 +24,20 @@ fakeNow += 1000; smooth.update(21,true,false); assert.ok(Math.abs(smooth.tracks[
 smooth.load({id:'smooth-b',audio:{volume:1,music:{src:'b.mp3',loop:true,continuity:'b',volume:.6,fadeIn:3,crossfadeDuration:3}}});
 assert.equal(smooth.retiring[0].duration,3000,'old music crossfades for the same three seconds');
 smooth.stop();
+const htmlBridge = new AudioManager();
+const htmlTheme = (id, src) => ({id,audio:{volume:1,music:{src,continuity:id,loop:true,volume:.6,fadeIn:2.4,crossfadeDuration:2.4}}});
+htmlBridge.load(htmlTheme('html-a','html-a.mp3')); htmlBridge.update(0,true,false);
+const oldHtmlAudio = htmlBridge.tracks[0].audio, oldHtmlVolume = oldHtmlAudio.volume;
+htmlBridge.load(htmlTheme('html-b','html-b.mp3'));
+htmlBridge.update(0,true,false);
+const newHtmlAudio = htmlBridge.tracks[0].audio;
+assert.equal(newHtmlAudio.volume,0,'incoming HTML track waits silently while previous theme stays audible');
+assert.ok(Math.abs(oldHtmlAudio.volume-oldHtmlVolume)<.001,'outgoing HTML theme is held until replacement playback');
+fakeNow += 50; htmlBridge.update(0,true,false);
+fakeNow += 1200; htmlBridge.update(0,true,false);
+assert.ok(oldHtmlAudio.volume < oldHtmlVolume,'outgoing HTML theme fades after replacement begins');
+assert.ok(newHtmlAudio.volume > 0 && newHtmlAudio.volume < .6,'incoming HTML theme fades in during the same transition');
+htmlBridge.stop();
 const preview = new AudioManager(true); preview.load({audio: {effects: [{src:'x.mp3'}]}}); assert.equal(preview.tracks.length, 0);
 Date.now = realNow;
 console.log('预录音讯的开始、静音、暂停、音量及结束测试通过。');
@@ -40,7 +54,10 @@ assert.equal(mix.tracks[0].audio, firstMusic, '相邻画面不重启相同音乐
 now += 1200; mix.update(1, true, false, 1, { music: .5 });
 assert.equal(firstMusic.currentTime, 2); assert.ok(Math.abs(firstMusic.volume - .05) < 1e-9);
 mix.load(bg('c', 'music-b.mp3'));
-assert.equal(mix.retiring.length, 1); now += 1200; mix.update(2, true, false); assert.equal(mix.retiring.length, 0); assert.equal(firstMusic.src, '');
+assert.equal(mix.retiring.length, 1); now += 1200; mix.update(2, true, false);
+assert.equal(mix.retiring.length, 1, 'old theme waits until replacement playback starts');
+mix.update(2, true, false); // observe the newly started track and begin crossfade
+now += 2400; mix.update(2, true, false); assert.equal(mix.retiring.length, 0); assert.equal(firstMusic.src, '');
 mix.update(2, true, true); assert.equal(mix.tracks[0].audio.paused, true); mix.stop();
 
 // 烟花按间隔重触发，不会连续循环短音效。
