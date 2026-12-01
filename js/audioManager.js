@@ -1,4 +1,5 @@
 // 舞台窗口播放音频；操作台内嵌预览始终静音。
+const VOICE_OUTPUT_GAIN = 0.7; // 约 -3 dB 的统一人声余量，降低预录音的爆音感。
 export class AudioManager {
   constructor(muted = false) { this.muted = muted; this.scene = null; this.tracks = []; this.retiring = []; }
   // HTML Audio 後備路徑：以 fetch 預熱 HTTP 快取，讓 <audio> 元素切換時即時播放
@@ -126,7 +127,7 @@ export class AudioManager {
         targetVolume = track.fromVolume + (targetVolume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
-      a.volume = Math.max(0, Math.min(1, targetVolume));
+      a.volume = Math.max(0, Math.min(1, targetVolume) * (track.kind === 'voice' ? VOICE_OUTPUT_GAIN : 1));
       // 用户触摸时同步调用 play()，以通过移动浏览器的用户手势限制。
       // 普通帧在被拒绝时最多每秒重试一次，不要每帧反复调用。
       if (a.paused && (userGesture || !track.lastPlayAttempt || Date.now() - track.lastPlayAttempt >= 1000)) {

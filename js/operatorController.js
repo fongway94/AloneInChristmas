@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=music-crossfade-fast1';
-import { createAudioManager } from './createAudioManager.js?v=audio3';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=voice-trim1';
+import { createAudioManager } from './createAudioManager.js?v=voice-trim1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;

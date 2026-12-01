@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=music-crossfade-fast1';
-import { createAudioManager } from './createAudioManager.js?v=audio3';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=voice-trim1';
+import { createAudioManager } from './createAudioManager.js?v=voice-trim1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition } from './phoneTimeline.js';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
