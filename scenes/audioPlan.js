@@ -60,9 +60,10 @@ export function withAudio(scene) {
   if (!entry) throw new Error(`缺少音频配置：${scene.id}`);
   const [theme, volume, ambient, synthTune] = entry;
   const smoothMusicTransitions = ['bench-meeting', 'friends-whatsapp', 'friends-arrive', 'ending', 'ending-blackout'].includes(scene.id);
+  // On scene changes, use a short 1.2-second crossfade so the incoming music reaches full level sooner.
   const music = theme ? {
     name: musicNames[theme], src: musicFiles[theme], continuity: `music-${theme}`, loop: true,
-    fadeIn: smoothMusicTransitions ? 3 : 2.4, crossfadeDuration: smoothMusicTransitions ? 3 : 2.4, at: 0, volume,
+    fadeIn: smoothMusicTransitions ? 3 : 2.4, crossfadeDuration: 1.2, at: 0, volume,
     ...(scene.id === 'ending-blackout' ? { end: scene.duration, fadeOut: scene.duration } : {})
   } : null;
   const ambienceStart = scene.id === 'bench-meeting' ? 5 : scene.id === 'friends-arrive' ? 3 : 0;

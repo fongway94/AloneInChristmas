@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=ending-fade2';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=music-crossfade-fast1';
 import { createAudioManager } from './createAudioManager.js?v=audio3';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition } from './phoneTimeline.js';
