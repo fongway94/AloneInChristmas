@@ -1,5 +1,5 @@
 const bench = 'assets/images/penang-bench-local.png';
-const voice = (file, at) => ({ src: `Music/${file}.mp4`, at, volume: 6, kind: 'voice' });
+const voice = (file, at) => ({ src: `Music/${file}.mp4`, at, volume: 1, kind: 'voice' });
 const base = { act: '第七幕：长椅上的祷告', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
   { ...base, id: 'bench-meeting', type: 'room', title: '长椅上的相遇', subtitle: '你还好吗？', duration: 31, background: bench, warmth: .12,

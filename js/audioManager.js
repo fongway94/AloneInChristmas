@@ -1,5 +1,4 @@
 // 舞台窗口播放音频；操作台内嵌预览始终静音。
-const VOICE_OUTPUT_GAIN = 0.7; // 约 -3 dB 的统一人声余量，降低预录音的爆音感。
 export class AudioManager {
   constructor(muted = false) { this.muted = muted; this.scene = null; this.tracks = []; this.retiring = []; }
   // HTML Audio 後備路徑：以 fetch 預熱 HTTP 快取，讓 <audio> 元素切換時即時播放
@@ -108,15 +107,13 @@ export class AudioManager {
       const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && !track.transitionAt
         ? .35 + .65 * Math.min(1, (Date.now() - (track.startedAt ?? Date.now())) / (track.fadeIn * 1000)) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
-      // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
-      // 音樂允許 track.volume 超過 1 做額外增益（例如 lonely1 設為 1.3）
+      // 每個音頻類型只響應其對應滑块；音轨增益只衰减，不对源文件额外加增益。
       let targetVolume;
       if (track.kind === 'music') {
         targetVolume = Math.max(0, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.music ?? 1) * fadeIn * fadeOut);
       } else if (track.kind === 'effects') {
         targetVolume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.effects ?? 1) * fadeIn * fadeOut));
       } else if (track.kind === 'voice') {
-        // 語音允許 track.volume 超過 1 做額外增益（例如第六幕錄音設為 1.5）
         targetVolume = Math.max(0, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.voice ?? 1) * fadeIn * fadeOut);
       } else {
         targetVolume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * fadeIn * fadeOut));
@@ -127,7 +124,7 @@ export class AudioManager {
         targetVolume = track.fromVolume + (targetVolume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
-      a.volume = Math.max(0, Math.min(1, targetVolume) * (track.kind === 'voice' ? VOICE_OUTPUT_GAIN : 1));
+      a.volume = Math.max(0, Math.min(1, targetVolume));
       // 用户触摸时同步调用 play()，以通过移动浏览器的用户手势限制。
       // 普通帧在被拒绝时最多每秒重试一次，不要每帧反复调用。
       if (a.paused && (userGesture || !track.lastPlayAttempt || Date.now() - track.lastPlayAttempt >= 1000)) {

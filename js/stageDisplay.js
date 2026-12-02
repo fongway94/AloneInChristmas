@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=voice-trim1';
-import { createAudioManager } from './createAudioManager.js?v=voice-trim1';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=pure-audio1';
+import { createAudioManager } from './createAudioManager.js?v=pure-audio1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition } from './phoneTimeline.js';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
@@ -198,12 +198,19 @@ function build(scene) {
     });
     layer.append(phone);
   }
+  let readable = null;
+  if (['phone', 'chat', 'draft'].includes(scene.type)) {
+    readable = document.createElement('div'); readable.className = 'stage-readable'; readable.setAttribute('aria-hidden', 'true');
+    const sender = document.createElement('div'); sender.className = 'stage-readable-sender';
+    const message = document.createElement('div'); message.className = 'stage-readable-message';
+    readable.append(sender, message); layer.append(readable);
+  }
   let caption = null;
   if (scene.caption) { caption = document.createElement('div'); caption.className = 'scene-caption'; caption.classList.toggle('short', Array.from(scene.caption).length <= 12); caption.textContent = scene.caption; layer.append(caption); }
   const fade = document.createElement('div'); fade.className = 'blackout'; layer.append(fade);
 
   root.append(layer);
-  return { layer, phone, cards, caption, motion, lightReveal, motionFrame: null };
+  return { layer, phone, cards, caption, readable, motion, lightReveal, motionFrame: null };
 }
 manager.subscribe(value => {
   state = value;
@@ -219,7 +226,7 @@ manager.subscribe(value => {
 function frame() {
   const scene = scenes[state.index];
   if (scene && view) {
-    const rawTime = elapsed(state), time = Math.min(rawTime, scene.duration), { layer, phone, cards, caption, motion } = view;
+    const rawTime = elapsed(state), time = Math.min(rawTime, scene.duration), { layer, phone, cards, caption, readable, motion } = view;
     const fullyFaded = scene.fadeAt != null && time >= scene.fadeAt + scene.fadeDuration;
     // 背景持续微动直到操作员推进；暂停时以同一个时间点冻结。
     const motionFrame = Math.floor(rawTime * 24);
@@ -271,6 +278,23 @@ function frame() {
         const age = count - 1 - i; card.classList.toggle('visible', age >= 0 && age < 2);
         card.style.setProperty('--order', Math.max(0, age)); card.style.zIndex = String(i + 1);
       });
+      if (readable) {
+        let senderText = '', messageText = '', showReadable = false;
+        if (scene.type === 'phone' && count) {
+          const latest = notes[count - 1]; senderText = latest.sender; messageText = latest.message; showReadable = phoneVisible;
+        } else if (scene.type === 'chat') {
+          const messages = scene.messages || [], current = messages.filter(item => time >= item.at).at(-1);
+          if (current) { senderText = current.sender; messageText = current.message; showReadable = phoneVisible; }
+        } else if (scene.type === 'draft' && phoneVisible) {
+          const chars = Array.from(scene.draft), typed = Math.min(chars.length, Math.max(0, Math.floor((time - 2) * 4)));
+          const deleted = Math.max(0, Math.floor((time - 8) * 8));
+          messageText = chars.slice(0, Math.max(0, typed - deleted)).join('');
+          senderText = '正在输入讯息'; showReadable = messageText.length > 0;
+        }
+        readable.classList.toggle('visible', showReadable);
+        readable.querySelector('.stage-readable-sender').textContent = senderText;
+        readable.querySelector('.stage-readable-message').textContent = messageText;
+      }
       const lastAt = count ? notes[count - 1].at : -10;
       phone.classList.toggle('vibrate', state.playing && time < scene.duration && time - lastAt < .48);
     }
@@ -290,6 +314,11 @@ requestAnimationFrame(frame);
 // 移动浏览器通常要求 play() 直接发生在舞台页面的触摸手势内。
 // 操作台预览始终静音；舞台画面不添加任何可见按钮或边框。
 if (!preview) {
+  let stageHadFocusOnPointerDown = false;
+  root.addEventListener('pointerdown', () => {
+    stageHadFocusOnPointerDown = document.activeElement === root;
+    root.focus({ preventScroll: true });
+  });
   window.addEventListener('pointerdown', () => {
     if (state.audioOutput === 'operator') return;
     // 在手勢中恢复同一个 AudioContext；即使还在开场黑屏也可以先解锁。
@@ -305,12 +334,14 @@ if (!preview) {
   // Click/tap the stage to advance; standby/end states and any future interactive controls are ignored.
   root.addEventListener('click', event => {
     if (event.button !== 0 || event.target.closest('button,a,input,select,textarea,[data-no-advance]')) return;
+    if (!stageHadFocusOnPointerDown) { stageHadFocusOnPointerDown = true; return; } // first click only gives a wireless remote focus
+    stageHadFocusOnPointerDown = false;
     if (state.index < 0 || state.index >= scenes.length) return;
     manager.next();
   });
 }
 if (!preview) {
-  window.addEventListener('keydown', event => {
+  document.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (key !== 'f' && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
@@ -321,7 +352,7 @@ if (!preview) {
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen().catch(() => {});
     }
-  });
+  }, true);
 }
 const launchedForFullscreen = !preview && new URLSearchParams(location.search).get('fullscreen') === '1';
 let fullscreenPrompt = null;

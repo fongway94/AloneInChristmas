@@ -29,30 +29,30 @@ const effects = {
 // synthTune: Web Audio 合成聖誕旋律（silentNight, jingleBells, joyToTheWorld, weWishYou, oChristmasTree）
 // 若設定 synthTune，將以合成音樂代替 MP3 音樂檔案，音質更好且無需外部檔案。
 const plan = {
-  // 序幕只有旁白，不铺背景音乐；音乐音量为增益倍率，lonely1 稍微加強（1.3），第九幕朋友登场音乐加強至3倍。
+  // 音乐源文件均以 1.0 原始音轨增益播放，不额外放大或压缩。
   'opening-narration': [null, 1, [], null],
   'lonely-room': ['sad1', 1, [['rain', .02]], null],
   'unsent-draft': ['sad1', 1, [['rain', .02]], null],
   'friends-photos': ['sad1', 1, [['rain', .02]], null],
   'no-one-to-talk': ['sad1', 1, [], null],
-  'alarm-work': ['busy1', 1.2, [['rain', .03]], null],
-  'bills': ['busy1', 1.2, [['rain', .04]], null],
-  'life-stops-for-no-one': ['busy1', 1.2, [], null],
+  'alarm-work': ['busy1', 1, [['rain', .03]], null],
+  'bills': ['busy1', 1, [['rain', .04]], null],
+  'life-stops-for-no-one': ['busy1', 1, [], null],
   'family-call': ['sad2', 1, [['rain', .02]], null],
   'grief': ['sad2', 1, [['rain', .03]], null],
-  'friends-whatsapp': ['lonely1', 1.3, [['rain', .015]], null],
-  'hide-away': ['lonely1', 1.3, [['rain', .02]], null],
-  'window-fireworks': ['lonely1', 1.3, [['street', .10], ['crowd', .08]], null],
-  'get-ready-to-go': ['lonely1', 1.3, [['street', .07], ['crowd', .05]], null],
+  'friends-whatsapp': ['lonely1', 1, [['rain', .015]], null],
+  'hide-away': ['lonely1', 1, [['rain', .02]], null],
+  'window-fireworks': ['lonely1', 1, [['street', .10], ['crowd', .08]], null],
+  'get-ready-to-go': ['lonely1', 1, [['street', .07], ['crowd', .05]], null],
   'crowd-scene': ['christmas1', 1, [['street', .10], ['crowd', .14]], null],
   'bench-meeting': ['lonely2', 1, [['street', .025]], null],
   'prayer': ['lonely2', 1, [['street', .01]], null],
   'jesus-loves-you': ['lonely2', 1, [['street', .015]], null],
   'testimony-talk': ['lonely2', 1, [['street', .015]], null],
   'encouragement': ['jesusLove', 1, [['street', .02]], null],
-  'friends-arrive': ['jesusLove', 3, [['street', .025]], null],
-  'ending': ['jesusLove', 3, [['ocean', .03]], null],
-  'ending-blackout': ['jesusLove', 3, [], null]
+  'friends-arrive': ['jesusLove', 1, [['street', .025]], null],
+  'ending': ['jesusLove', 1, [['ocean', .03]], null],
+  'ending-blackout': ['jesusLove', 1, [], null]
 };
 function fx(name, at, volume, extra = {}) { return { src: effects[name], name: effectNames[name], at, volume, kind: 'effects', ...extra }; }
 export function withAudio(scene) {

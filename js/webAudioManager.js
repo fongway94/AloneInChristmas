@@ -1,4 +1,3 @@
-const VOICE_OUTPUT_GAIN = 0.7; // 约 -3 dB 的统一人声余量，降低预录音的爆音感。
 // Web Audio 將短音效、音乐与人声统一混音。用户只需在输出页面互动一次；
 // 后续画面无需为每个新音轨重新取得浏览器自动播放权限。
 // 若某首 MP3 无法被 Web Audio API 解码，会自动回退为 HTML Audio（<audio>）播放，
@@ -122,40 +121,19 @@ export class WebAudioManager {
     if (!track.node) return;
     track.node.onended = null;
     try { track.node.stop(); } catch (_) {}
-    try { track.node.disconnect(); track.gain.disconnect(); track.compressor?.disconnect(); track.outputGain?.disconnect(); } catch (_) {}
-    track.node = null; track.gain = null; track.compressor = null; track.outputGain = null;
+    try { track.node.disconnect(); track.gain.disconnect(); } catch (_) {}
+    track.node = null; track.gain = null;
   }
   startTrack(track, target) {
     const node = this.context.createBufferSource(), gain = this.context.createGain();
     node.buffer = track.buffer; node.loop = !!track.loop && !track.repeatEvery;
     if (track.playbackRate > 0 && node.playbackRate) node.playbackRate.value = track.playbackRate;
     node.connect(gain);
-    const boostedMusic = track.kind === 'music' && (track.volume ?? 1) > 1;
-    let outputGain = null;
-    if ((track.kind === 'voice' || boostedMusic) && this.context.createDynamicsCompressor) {
-      // 人聲採柔和壓縮以保留起伏；加大音量的音樂使用峰值保護，避免削波。
-      const compressor = this.context.createDynamicsCompressor();
-      if (boostedMusic) {
-        compressor.threshold.value = -1; compressor.knee.value = 6; compressor.ratio.value = 4;
-        compressor.attack.value = .003; compressor.release.value = .25;
-      } else {
-        compressor.threshold.value = -9; compressor.knee.value = 12; compressor.ratio.value = 4;
-        compressor.attack.value = .01; compressor.release.value = .3;
-      }
-      gain.connect(compressor); track.compressor = compressor;
-      if (track.kind === 'voice') {
-        outputGain = this.context.createGain();
-        outputGain.gain.setValueAtTime(VOICE_OUTPUT_GAIN, this.context.currentTime);
-        compressor.connect(outputGain); outputGain.connect(this.context.destination);
-      } else compressor.connect(this.context.destination);
-    } else if (track.kind === 'voice') {
-      outputGain = this.context.createGain();
-      outputGain.gain.setValueAtTime(VOICE_OUTPUT_GAIN, this.context.currentTime);
-      gain.connect(outputGain); outputGain.connect(this.context.destination);
-    } else gain.connect(this.context.destination);
-    track.node = node; track.gain = gain; track.outputGain = outputGain; track.startedAt = this.context.currentTime; track.startOffset = target;
+    // Keep source music and recordings unprocessed: connect the track gain directly to output.
+    gain.connect(this.context.destination);
+    track.node = node; track.gain = gain; track.startedAt = this.context.currentTime; track.startOffset = target;
     gain.gain.setValueAtTime(0, this.context.currentTime);
-    node.onended = () => { if (track.node === node) { track.node = null; track.gain = null; track.ended = true; try { node.disconnect(); gain.disconnect(); track.compressor?.disconnect(); track.outputGain?.disconnect(); } catch (_) {} track.compressor = null; track.outputGain = null; } };
+    node.onended = () => { if (track.node === node) { track.node = null; track.gain = null; track.ended = true; try { node.disconnect(); gain.disconnect(); } catch (_) {} } };
     try { node.start(0, target); } catch (_) { this.stopTrack(track); }
   }
   update(time, playing, black, masterVolume = 1, levels = {}) {
@@ -226,15 +204,13 @@ export class WebAudioManager {
       const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && track.transitionAt == null
         ? .35 + .65 * Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
-      // 每個音頻類型只響應其對應的音量滑塊，不響應總音量滑塊（masterVolume），避免過度縮放
-      // 音樂允許 track.volume 超過 1 做額外增益（例如 lonely1 設為 1.3）
+      // Each track obeys its own group slider; app-level track gains do not boost the source.
       let volume;
       if (track.kind === 'music') {
         volume = Math.max(0, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.music ?? 1) * fadeIn * fadeOut);
       } else if (track.kind === 'effects') {
         volume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.effects ?? 1) * fadeIn * fadeOut));
       } else if (track.kind === 'voice') {
-        // 語音允許 track.volume 超過 1 做額外增益（例如第六幕錄音設為 1.5）
         volume = Math.max(0, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.voice ?? 1) * fadeIn * fadeOut);
       } else {
         volume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * fadeIn * fadeOut));
@@ -245,9 +221,8 @@ export class WebAudioManager {
         volume = track.fromVolume + (volume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
-      // Web Audio 可對人聲及明確加強的音樂使用額外增益；一般音效仍限制於 1。
-      const maxGain = track.kind === 'voice' ? 20 : track.kind === 'music' ? 3 : 1;
-      track.currentVolume = Math.max(0, Math.min(maxGain, volume));
+      // Keep playback at or below the source track's unity level; sliders only attenuate.
+      track.currentVolume = Math.max(0, Math.min(1, volume));
       if (track.gain) track.gain.gain.setTargetAtTime(track.currentVolume, ctx.currentTime, .02);
     }
     // 驱动 HTML Audio 后备音轨
@@ -273,7 +248,7 @@ export class WebAudioManager {
         targetVolume = fb.fromVolume + (targetVolume - fb.fromVolume) * p;
         if (p >= 1) fb.transitionAt = null;
       }
-      a.volume = Math.max(0, Math.min(1, targetVolume) * (fb.kind === 'voice' ? VOICE_OUTPUT_GAIN : 1));
+      a.volume = Math.max(0, Math.min(1, targetVolume));
       if (a.paused && (!fb.lastPlayAttempt || Date.now() - fb.lastPlayAttempt >= 1000)) {
         fb.lastPlayAttempt = Date.now(); fb.startedAt = fb.lastPlayAttempt;
         try { a.play()?.catch(() => {}); } catch (_) {}

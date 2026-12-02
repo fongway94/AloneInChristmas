@@ -5,13 +5,13 @@ import { scenes } from '../scenes/index.js';
 const scene = scenes.find(item => item.id === 'friends-arrive');
 assert.ok(scene, 'Scene 9 friends-arrive exists');
 assert.equal(scene.audio.music.at ?? 0, 0, 'music starts with the scene');
-assert.equal(scene.audio.music.volume, 3, 'music receives a stronger 3x gain');
+assert.equal(scene.audio.music.volume, 1, 'the source recording plays at unity gain without extra boost');
 assert.equal(scene.audio.ambience[0].at, 3, 'street ambience waits for the music intro');
 assert.deepEqual(
   scene.audio.effects.map(track => [track.src, track.at]),
   [
     ['Music/male8.mp4', 5],
-    ['Music/Christmas Recording 13 Revised.mp4', 9],
+    ['Music/Christmas Recording 13.mp4', 9],
     ['Music/Christmas Recording 14.mp4', 11.94],
     ['Music/male9.mp4', 19],
     ['Music/Christmas Recording 15.mp4', 24]
@@ -23,7 +23,7 @@ for (const track of [scene.audio.music, ...scene.audio.ambience, ...scene.audio.
 assert.equal(scene.duration, 29, 'duration leaves room for the delayed ending recording');
 const ending = scenes.find(item => item.id === 'ending');
 const blackout = scenes.find(item => item.id === 'ending-blackout');
-assert.equal(ending.audio.music.volume, 3, 'final captions keep the same peak music gain as friends arriving');
+assert.equal(ending.audio.music.volume, 1, 'final captions keep the same unity source level as friends arriving');
 assert.equal(ending.audio.music.src, scene.audio.music.src, 'the hope theme continues through the final captions');
 assert.equal(ending.audio.music.continuity, scene.audio.music.continuity, 'the track remains continuous from friends arriving into the captions');
 assert.equal(ending.audio.music.end, undefined, 'the captions do not stop the music');
@@ -35,4 +35,6 @@ assert.equal(blackout.audio.music.volume, ending.audio.music.volume, 'music leve
 assert.equal(blackout.audio.music.continuity, ending.audio.music.continuity, 'blackout continues the same running track');
 assert.equal(blackout.audio.music.fadeOut, blackout.duration, 'fade-out starts only after entering blackout and lasts its full duration');
 assert.equal(blackout.audio.music.end, blackout.duration, 'music stops after the blackout fade is complete');
+assert.equal(ending.background, 'assets/images/ending-embrace-no-face.png', 'ending uses a symbolic body-and-arms image without a visible face');
+assert.ok(existsSync(ending.background), 'the revised face-free ending image is bundled');
 console.log('Scene 9 ending gain, final blackout, and timed music fade verified.');

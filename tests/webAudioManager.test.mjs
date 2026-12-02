@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { WebAudioManager } from '../js/webAudioManager.js';
 class FakeContext {
-  constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = {}; this.created = []; }
+  constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = {}; this.created = []; this.compressorCount = 0; }
   resume() { this.state = 'running'; return Promise.resolve(); }
   decodeAudioData() { return Promise.resolve({duration: 10}); }
   createGain() { return { gain: { setValueAtTime(v) { this.value = v; }, setTargetAtTime(v) { this.value = v; } }, connect() {}, disconnect() {} }; }
-  createDynamicsCompressor() { return { threshold:{value:0}, knee:{value:0}, ratio:{value:0}, attack:{value:0}, release:{value:0}, connect() {}, disconnect() {} }; }
+  createDynamicsCompressor() { this.compressorCount++; return { threshold:{value:0}, knee:{value:0}, ratio:{value:0}, attack:{value:0}, release:{value:0}, connect() {}, disconnect() {} }; }
   createBufferSource() {
     const node = { playbackRate: {value:1}, detune: {value:0}, connect() {}, disconnect() {}, start(when, offset) { this.started = true; this.offset = offset; }, stop() { this.stopped = true; }, onended: null };
     this.created.push(node); return node;
@@ -63,25 +63,28 @@ assert.ok(Math.abs(outgoingGain.gain.value - .25) < .01, 'outgoing theme fades f
 assert.ok(Math.abs(bridge.tracks[0].currentVolume - .25) < .01, 'incoming theme rises smoothly in sync with outgoing fade');
 bridge.context.currentTime = 6.3; bridge.update(0,true,false);
 assert.equal(bridge.retiring.length,0); bridge.stop(); globalThis.fetch = fetchBeforeBridge;
-// 明确加大的背景音乐允许超过 1 倍增益（由实际 Web Audio 压缩器保护峰值）。
+// Music is never boosted or compressed; playback is capped at source unity.
 const loudMusic = new WebAudioManager(false, FakeContext);
 loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volume:3}}}); await flush();
 loudMusic.unlock(); loudMusic.update(1,true,false,1,{music:1});
-assert.equal(loudMusic.tracks[0].currentVolume,3, '第九幕音乐增益可达到3倍');
+assert.equal(loudMusic.tracks[0].currentVolume,1, 'music output cannot exceed unity even if an old config requests extra gain');
+assert.equal(loudMusic.tracks[0].compressor,undefined, 'music bypasses dynamics compression');
+assert.equal(loudMusic.context.compressorCount,0, 'the mixer never inserts a dynamics compressor');
 loudMusic.stop();
 const slowVoice = new WebAudioManager(false, FakeContext);
 slowVoice.load({id:'slow-voice',audio:{effects:[{src:'slow.mp3',at:0,volume:1,kind:'voice',playbackRate:.96}]}}); await flush();
 slowVoice.unlock(); slowVoice.update(0,true,false);
 const slowTrack = slowVoice.tracks[0];
 assert.equal(slowTrack.node.playbackRate.value,.96,'speech reads 4% slower');
-assert.equal(slowTrack.outputGain.gain.value,.7,'prerecorded voices receive a post-compressor -3 dB output trim');
+assert.equal(slowTrack.compressor,undefined,'original voice recording bypasses dynamics processing');
+assert.equal(slowTrack.gain.gain.value,1,'original voice recording uses unity playback gain');
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();
 const louderCall = new WebAudioManager(false, FakeContext);
 louderCall.load({id:'family-call',audio:{volume:.7,effects:[{src:'Music/passaway.mp4',at:7,volume:4,kind:'voice'}]}}); await flush();
 louderCall.unlock(); louderCall.update(7,true,false);
-assert.equal(louderCall.tracks[0].currentVolume,2.8,'passaway track gain combines with the scene mix');
+assert.equal(louderCall.tracks[0].currentVolume,1,'even a legacy high voice gain cannot exceed unity playback level');
 louderCall.stop();
 // If a track decodes after its scene has begun, its fade still starts at its actual playback onset.
 const lateFade = new WebAudioManager(false, FakeContext);

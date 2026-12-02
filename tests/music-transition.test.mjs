@@ -9,6 +9,6 @@ for (const id of ['bench-meeting', 'friends-whatsapp', 'friends-arrive', 'ending
 }
 const actTwoIds = ['alarm-work', 'bills', 'life-stops-for-no-one'];
 for (const id of actTwoIds) {
-  assert.equal(scenes.find(item => item.id === id).audio.music.volume, 1.2, `${id} music is slightly louder`);
+  assert.equal(scenes.find(item => item.id === id).audio.music.volume, 1, `${id} music stays at unity source gain`);
 }
 console.log('Scene music start points, faster crossfades, and Second Act gain verified.');

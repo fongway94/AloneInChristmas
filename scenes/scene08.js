@@ -6,9 +6,9 @@ export default [
     cue: 'PPT 配合呈现男孩过去困境画面。testimony.mp3在2秒开始、约17.1秒结束；19秒播放male6。male6结束后播放「你看见的笑容……」录音（8th scene Recording.mp4），字幕在该录音开始的43.528秒同步出现；录音结束3秒后播放male7。所有录音结束后再推进。',
     audio: { music: null, volume: 1, effects: [
       { src: 'assets/audio/testimony.mp3', at: 2, end: 17.1, volume: 1 },
-      { src: 'Music/male6.mp4', at: 19, volume: 6, kind: 'voice' },
-      { src: 'Music/8th scene Recording.mp4', at: 43.528, volume: 6, kind: 'voice' },
-      { src: 'Music/male7.mp4', at: 53.504, volume: 6, kind: 'voice' }
+      { src: 'Music/male6.mp4', at: 19, volume: 1, kind: 'voice' },
+      { src: 'Music/8th scene Recording.mp4', at: 43.528, volume: 1, kind: 'voice' },
+      { src: 'Music/male7.mp4', at: 53.504, volume: 1, kind: 'voice' }
     ] },
     dialogues: [
       { at: 3, speaker: '👦 方炜', text: '我以前也以为，只有自己这么痛苦。', note: '' },
