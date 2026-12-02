@@ -11,7 +11,7 @@ assert.deepEqual(
   scene.audio.effects.map(track => [track.src, track.at]),
   [
     ['Music/male8.mp4', 5],
-    ['Music/Christmas Recording 13 Revised.mp4', 9],
+    ['Music/Christmas Recording 13.mp4', 9],
     ['Music/Christmas Recording 14.mp4', 11.94],
     ['Music/male9.mp4', 19],
     ['Music/Christmas Recording 15.mp4', 24]
@@ -35,4 +35,6 @@ assert.equal(blackout.audio.music.volume, ending.audio.music.volume, 'music leve
 assert.equal(blackout.audio.music.continuity, ending.audio.music.continuity, 'blackout continues the same running track');
 assert.equal(blackout.audio.music.fadeOut, blackout.duration, 'fade-out starts only after entering blackout and lasts its full duration');
 assert.equal(blackout.audio.music.end, blackout.duration, 'music stops after the blackout fade is complete');
+assert.equal(ending.background, 'assets/images/ending-embrace-no-face.png', 'ending uses a symbolic body-and-arms image without a visible face');
+assert.ok(existsSync(ending.background), 'the revised face-free ending image is bundled');
 console.log('Scene 9 ending gain, final blackout, and timed music fade verified.');

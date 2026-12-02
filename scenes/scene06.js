@@ -1,6 +1,5 @@
 const street = 'assets/images/penang-street-local.png';
-const revisedRecordings = new Set([1, 3, 5, 8]);
-const recording = (n, at, volume = 5) => ({ src: `Music/Christmas Recording ${n}${revisedRecordings.has(n) ? ' Revised' : ''}.mp4`, at, volume, kind: 'voice' });
+const recording = (n, at) => ({ src: `Music/Christmas Recording ${n}.mp4`, at, volume: 1, kind: 'voice' });
 const base = { act: '第六幕：人群中的孤独', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
   { ...base, id: 'crowd-scene', type: 'room', title: '热闹的人群', subtitle: '三组人依序出场', duration: 103, background: 'assets/images/penang-festive-local.png', warmth: .15, caption: '原来最深的孤独，不是身边没有人，而是在人群之中，仍然觉得自己孤单。', captionAt: 87,
@@ -8,9 +7,9 @@ export default [
     cue: '三组人依序出场并说对白，按指定时间播放圣诞录音序列；第六幕结尾字幕在87秒出现，2秒后播放本幕结尾录音，结束后再推进。',
     audio: { music: null, volume: 1, effects: [
       recording(1, 6), recording(2, 9), recording(3, 16), recording(4, 22), recording(5, 24),
-      recording(6, 38), recording(7, 44), recording(8, 51, 20), recording(9, 55),
-      recording(10, 64, 8), recording(11, 68, 8), recording(12, 77, 8),
-      { src: 'Music/6th scene Recording.mp4', at: 89, volume: 12, kind: 'voice' }
+      recording(6, 38), recording(7, 44), recording(8, 51), recording(9, 55),
+      recording(10, 64), recording(11, 68), recording(12, 77),
+      { src: 'Music/6th scene Recording.mp4', at: 89, volume: 1, kind: 'voice' }
     ] },
     dialogues: [
       { at: 1, speaker: '👥 朋友们', text: 'Merry Christmas！🎄', note: 'Abraham、欣美、Jessica、美玲、巧清' },

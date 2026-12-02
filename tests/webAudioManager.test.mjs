@@ -74,7 +74,8 @@ slowVoice.load({id:'slow-voice',audio:{effects:[{src:'slow.mp3',at:0,volume:1,ki
 slowVoice.unlock(); slowVoice.update(0,true,false);
 const slowTrack = slowVoice.tracks[0];
 assert.equal(slowTrack.node.playbackRate.value,.96,'speech reads 4% slower');
-assert.equal(slowTrack.outputGain.gain.value,.7,'prerecorded voices receive a post-compressor -3 dB output trim');
+assert.equal(slowTrack.compressor,undefined,'original voice recording bypasses dynamics processing');
+assert.equal(slowTrack.gain.gain.value,1,'original voice recording uses unity playback gain');
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();

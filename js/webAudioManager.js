@@ -1,4 +1,3 @@
-const VOICE_OUTPUT_GAIN = 0.7; // 约 -3 dB 的统一人声余量，降低预录音的爆音感。
 // Web Audio 將短音效、音乐与人声统一混音。用户只需在输出页面互动一次；
 // 后续画面无需为每个新音轨重新取得浏览器自动播放权限。
 // 若某首 MP3 无法被 Web Audio API 解码，会自动回退为 HTML Audio（<audio>）播放，
@@ -122,8 +121,8 @@ export class WebAudioManager {
     if (!track.node) return;
     track.node.onended = null;
     try { track.node.stop(); } catch (_) {}
-    try { track.node.disconnect(); track.gain.disconnect(); track.compressor?.disconnect(); track.outputGain?.disconnect(); } catch (_) {}
-    track.node = null; track.gain = null; track.compressor = null; track.outputGain = null;
+    try { track.node.disconnect(); track.gain.disconnect(); track.compressor?.disconnect(); } catch (_) {}
+    track.node = null; track.gain = null; track.compressor = null;
   }
   startTrack(track, target) {
     const node = this.context.createBufferSource(), gain = this.context.createGain();
@@ -131,31 +130,16 @@ export class WebAudioManager {
     if (track.playbackRate > 0 && node.playbackRate) node.playbackRate.value = track.playbackRate;
     node.connect(gain);
     const boostedMusic = track.kind === 'music' && (track.volume ?? 1) > 1;
-    let outputGain = null;
-    if ((track.kind === 'voice' || boostedMusic) && this.context.createDynamicsCompressor) {
-      // 人聲採柔和壓縮以保留起伏；加大音量的音樂使用峰值保護，避免削波。
+    if (boostedMusic && this.context.createDynamicsCompressor) {
+      // Peak protection is only for boosted background music; recorded voices stay unprocessed.
       const compressor = this.context.createDynamicsCompressor();
-      if (boostedMusic) {
-        compressor.threshold.value = -1; compressor.knee.value = 6; compressor.ratio.value = 4;
-        compressor.attack.value = .003; compressor.release.value = .25;
-      } else {
-        compressor.threshold.value = -9; compressor.knee.value = 12; compressor.ratio.value = 4;
-        compressor.attack.value = .01; compressor.release.value = .3;
-      }
-      gain.connect(compressor); track.compressor = compressor;
-      if (track.kind === 'voice') {
-        outputGain = this.context.createGain();
-        outputGain.gain.setValueAtTime(VOICE_OUTPUT_GAIN, this.context.currentTime);
-        compressor.connect(outputGain); outputGain.connect(this.context.destination);
-      } else compressor.connect(this.context.destination);
-    } else if (track.kind === 'voice') {
-      outputGain = this.context.createGain();
-      outputGain.gain.setValueAtTime(VOICE_OUTPUT_GAIN, this.context.currentTime);
-      gain.connect(outputGain); outputGain.connect(this.context.destination);
+      compressor.threshold.value = -1; compressor.knee.value = 6; compressor.ratio.value = 4;
+      compressor.attack.value = .003; compressor.release.value = .25;
+      gain.connect(compressor); compressor.connect(this.context.destination); track.compressor = compressor;
     } else gain.connect(this.context.destination);
-    track.node = node; track.gain = gain; track.outputGain = outputGain; track.startedAt = this.context.currentTime; track.startOffset = target;
+    track.node = node; track.gain = gain; track.startedAt = this.context.currentTime; track.startOffset = target;
     gain.gain.setValueAtTime(0, this.context.currentTime);
-    node.onended = () => { if (track.node === node) { track.node = null; track.gain = null; track.ended = true; try { node.disconnect(); gain.disconnect(); track.compressor?.disconnect(); track.outputGain?.disconnect(); } catch (_) {} track.compressor = null; track.outputGain = null; } };
+    node.onended = () => { if (track.node === node) { track.node = null; track.gain = null; track.ended = true; try { node.disconnect(); gain.disconnect(); track.compressor?.disconnect(); } catch (_) {} track.compressor = null; } };
     try { node.start(0, target); } catch (_) { this.stopTrack(track); }
   }
   update(time, playing, black, masterVolume = 1, levels = {}) {
@@ -273,7 +257,7 @@ export class WebAudioManager {
         targetVolume = fb.fromVolume + (targetVolume - fb.fromVolume) * p;
         if (p >= 1) fb.transitionAt = null;
       }
-      a.volume = Math.max(0, Math.min(1, targetVolume) * (fb.kind === 'voice' ? VOICE_OUTPUT_GAIN : 1));
+      a.volume = Math.max(0, Math.min(1, targetVolume));
       if (a.paused && (!fb.lastPlayAttempt || Date.now() - fb.lastPlayAttempt >= 1000)) {
         fb.lastPlayAttempt = Date.now(); fb.startedAt = fb.lastPlayAttempt;
         try { a.play()?.catch(() => {}); } catch (_) {}

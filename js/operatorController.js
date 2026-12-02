@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=voice-trim1';
-import { createAudioManager } from './createAudioManager.js?v=voice-trim1';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=rehearsal-readability1';
+import { createAudioManager } from './createAudioManager.js?v=rehearsal-readability1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;
@@ -94,7 +94,7 @@ $('open-stage').addEventListener('click', async () => {
 window.setInterval(() => {
   if (stageWindow?.closed) { stageWindow = null; setStageWindowOpen(false); }
 }, 500);
-window.addEventListener('keydown', event => {
+document.addEventListener('keydown', event => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
   const key = event.key.toLowerCase();
   if (['arrowright','arrowleft',' ','b','r','f'].includes(key)) event.preventDefault();
@@ -103,7 +103,7 @@ window.addEventListener('keydown', event => {
   else if (key === 'b') manager.toggleBlack();
   else if (key === 'r') manager.restart();
   else if (key === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
-});
+}, true);
 let state; manager.subscribe(value => {
   state = value;
   const selected = value.audioOutput === 'operator';

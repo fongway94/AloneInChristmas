@@ -7,6 +7,11 @@ for (const scene of scenes) {
   assert.ok(scene.audio.summary, `${scene.id} 缺少音频提示`);
   for (const track of [scene.audio.music, ...(scene.audio.ambience || []), ...(scene.audio.effects || [])].filter(Boolean)) {
     assert.ok(existsSync(track.src), `${scene.id}: 缺少 ${track.src}`);
+    if (track.kind === 'voice') {
+      assert.equal(track.volume, 1, `${scene.id}: original recording plays at unity track gain`);
+      assert.equal(track.playbackRate, undefined, `${scene.id}: original recording plays at native speed`);
+      assert.ok(!track.src.includes('Revised'), `${scene.id}: use the original uploaded recording, not a processed alternate`);
+    }
     if (track === scene.audio.music) {
       assert.ok(track.fadeIn >= 2.4, `${scene.id} music fades in smoothly`);
       assert.equal(track.crossfadeDuration, 1.2, `${scene.id} music crossfades quickly so the incoming scene reaches full volume sooner`);

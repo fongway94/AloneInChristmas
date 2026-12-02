@@ -18,7 +18,7 @@ assert.equal(scenes[0].background, '');
 assert.ok(scenes.slice(1, -1).every(s => !s.background || s.background.startsWith('assets/images/')));
 assert.ok(scenes.filter(s => /第六幕|第七幕|第八幕/.test(s.act)).length >= 4);
 assert.equal(scenes.at(-2).motion.preset, 'embrace');
-assert.equal(scenes.at(-2).background, 'assets/images/ending-embrace.png');
+assert.equal(scenes.at(-2).background, 'assets/images/ending-embrace-no-face.png');
 assert.equal(scenes.at(-1).id, 'ending-blackout');
 assert.equal(scenes.at(-1).type, 'blackout');
 assert.equal(scenes.at(-1).background, '');
