@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=rehearsal-readability1';
-import { createAudioManager } from './createAudioManager.js?v=rehearsal-readability1';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=pure-audio1';
+import { createAudioManager } from './createAudioManager.js?v=pure-audio1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition } from './phoneTimeline.js';
 import { xmasSynth } from './xmasSynth.js?v=audio4';

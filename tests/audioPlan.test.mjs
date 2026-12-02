@@ -13,10 +13,11 @@ for (const scene of scenes) {
       assert.ok(!track.src.includes('Revised'), `${scene.id}: use the original uploaded recording, not a processed alternate`);
     }
     if (track === scene.audio.music) {
+      assert.equal(track.volume, 1, `${scene.id}: source music stays at unity gain`);
       assert.ok(track.fadeIn >= 2.4, `${scene.id} music fades in smoothly`);
       assert.equal(track.crossfadeDuration, 1.2, `${scene.id} music crossfades quickly so the incoming scene reaches full volume sooner`);
     }
-    const maxTrackVolume = track === scene.audio.music ? 3 : track.kind === 'voice' ? 20 : 1;
+    const maxTrackVolume = 1;
     assert.ok((track.volume ?? 1) >= 0 && (track.volume ?? 1) <= maxTrackVolume);
     assert.ok((track.at ?? 0) < scene.duration);
   }

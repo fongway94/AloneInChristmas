@@ -5,7 +5,7 @@ import { scenes } from '../scenes/index.js';
 const scene = scenes.find(item => item.id === 'friends-arrive');
 assert.ok(scene, 'Scene 9 friends-arrive exists');
 assert.equal(scene.audio.music.at ?? 0, 0, 'music starts with the scene');
-assert.equal(scene.audio.music.volume, 3, 'music receives a stronger 3x gain');
+assert.equal(scene.audio.music.volume, 1, 'the source recording plays at unity gain without extra boost');
 assert.equal(scene.audio.ambience[0].at, 3, 'street ambience waits for the music intro');
 assert.deepEqual(
   scene.audio.effects.map(track => [track.src, track.at]),
@@ -23,7 +23,7 @@ for (const track of [scene.audio.music, ...scene.audio.ambience, ...scene.audio.
 assert.equal(scene.duration, 29, 'duration leaves room for the delayed ending recording');
 const ending = scenes.find(item => item.id === 'ending');
 const blackout = scenes.find(item => item.id === 'ending-blackout');
-assert.equal(ending.audio.music.volume, 3, 'final captions keep the same peak music gain as friends arriving');
+assert.equal(ending.audio.music.volume, 1, 'final captions keep the same unity source level as friends arriving');
 assert.equal(ending.audio.music.src, scene.audio.music.src, 'the hope theme continues through the final captions');
 assert.equal(ending.audio.music.continuity, scene.audio.music.continuity, 'the track remains continuous from friends arriving into the captions');
 assert.equal(ending.audio.music.end, undefined, 'the captions do not stop the music');

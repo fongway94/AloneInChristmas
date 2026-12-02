@@ -1,14 +1,14 @@
-import prologue from './prologue.js?v=rehearsal-readability1';
-import actOne from './scene01.js?v=rehearsal-readability1';
-import actTwo from './scene02.js?v=rehearsal-readability1';
-import actThree from './scene03.js?v=rehearsal-readability1';
-import actFour from './scene04.js?v=rehearsal-readability1';
-import actFive from './scene05.js?v=rehearsal-readability1';
-import actSix from './scene06.js?v=rehearsal-readability1';
-import actSeven from './scene07.js?v=rehearsal-readability1';
-import actEight from './scene08.js?v=rehearsal-readability1';
-import actNine from './scene09.js?v=rehearsal-readability1';
-import { withAudio } from './audioPlan.js?v=rehearsal-readability1';
+import prologue from './prologue.js?v=pure-audio1';
+import actOne from './scene01.js?v=pure-audio1';
+import actTwo from './scene02.js?v=pure-audio1';
+import actThree from './scene03.js?v=pure-audio1';
+import actFour from './scene04.js?v=pure-audio1';
+import actFive from './scene05.js?v=pure-audio1';
+import actSix from './scene06.js?v=pure-audio1';
+import actSeven from './scene07.js?v=pure-audio1';
+import actEight from './scene08.js?v=pure-audio1';
+import actNine from './scene09.js?v=pure-audio1';
+import { withAudio } from './audioPlan.js?v=pure-audio1';
 const all = [...prologue, ...actOne, ...actTwo, ...actThree, ...actFour, ...actFive, ...actSix, ...actSeven, ...actEight, ...actNine];
 function defaultMotion(scene) {
   if (scene.background.includes('penang-bills')) return { preset: 'rain-left', intensity: .85 };
