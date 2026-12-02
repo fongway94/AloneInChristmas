@@ -314,7 +314,11 @@ requestAnimationFrame(frame);
 // 移动浏览器通常要求 play() 直接发生在舞台页面的触摸手势内。
 // 操作台预览始终静音；舞台画面不添加任何可见按钮或边框。
 if (!preview) {
-  root.addEventListener('pointerdown', () => root.focus({ preventScroll: true }));
+  let stageHadFocusOnPointerDown = false;
+  root.addEventListener('pointerdown', () => {
+    stageHadFocusOnPointerDown = document.activeElement === root;
+    root.focus({ preventScroll: true });
+  });
   window.addEventListener('pointerdown', () => {
     if (state.audioOutput === 'operator') return;
     // 在手勢中恢复同一个 AudioContext；即使还在开场黑屏也可以先解锁。
@@ -330,6 +334,8 @@ if (!preview) {
   // Click/tap the stage to advance; standby/end states and any future interactive controls are ignored.
   root.addEventListener('click', event => {
     if (event.button !== 0 || event.target.closest('button,a,input,select,textarea,[data-no-advance]')) return;
+    if (!stageHadFocusOnPointerDown) { stageHadFocusOnPointerDown = true; return; } // first click only gives a wireless remote focus
+    stageHadFocusOnPointerDown = false;
     if (state.index < 0 || state.index >= scenes.length) return;
     manager.next();
   });

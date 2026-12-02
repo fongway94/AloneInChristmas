@@ -14,6 +14,7 @@ assert.match(stage, /fullscreenPrompt\.addEventListener\('click'/, 'the visible 
 assert.match(stage, /stage-readable/, 'phone, chat, and typing text gets a large projection duplicate');
 assert.match(index, /id="stage"[^>]*tabindex="0"/, 'the stage is keyboard-focusable');
 assert.match(stage, /root\.focus\(\{ preventScroll: true \}\)/, 'a stage click focuses the display for a presentation remote');
+assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the first focus click does not accidentally advance the scene');
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
