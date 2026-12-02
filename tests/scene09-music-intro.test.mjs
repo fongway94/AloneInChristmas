@@ -11,7 +11,7 @@ assert.deepEqual(
   scene.audio.effects.map(track => [track.src, track.at]),
   [
     ['Music/male8.mp4', 5],
-    ['Music/Christmas Recording 13.mp4', 9],
+    ['Music/Christmas Recording 13 Revised.mp4', 9],
     ['Music/Christmas Recording 14.mp4', 11.94],
     ['Music/male9.mp4', 19],
     ['Music/Christmas Recording 15.mp4', 24]

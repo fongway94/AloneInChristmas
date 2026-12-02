@@ -1,5 +1,6 @@
 const bench = 'assets/images/penang-bench-local.png';
-const recording = (n, at) => ({ src: `Music/Christmas Recording ${n}.mp4`, at, volume: 1, kind: 'voice' });
+const revisedRecordings = new Set([13]);
+const recording = (n, at) => ({ src: `Music/Christmas Recording ${n}${revisedRecordings.has(n) ? ' Revised' : ''}.mp4`, at, volume: 1, kind: 'voice' });
 const base = { act: '第九幕：因为耶稣爱你', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
   { ...base, id: 'friends-arrive', type: 'room', title: '朋友们来了', subtitle: '热情邀请', duration: 29, background: bench, warmth: .5,
