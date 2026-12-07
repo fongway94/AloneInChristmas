@@ -1,6 +1,6 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=chat-message-anchor5';
-import { createAudioManager } from './createAudioManager.js?v=chat-message-anchor5';
-import { draftTextLength } from './phoneTimeline.js?v=chat-message-anchor5';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=act2-voice-range6';
+import { createAudioManager } from './createAudioManager.js?v=act2-voice-range6';
+import { draftTextLength } from './phoneTimeline.js?v=act2-voice-range6';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
@@ -181,7 +181,9 @@ function render() {
   if (scene) {
     $('scene-audio-heading').textContent = `${scene.act} · ${scene.title}：独立音量`;
     for (const group of ['music', 'voice']) {
-      const position = gainToSliderPercent(sceneMix[group] ?? 1, group === 'voice' ? MAX_SCENE_VOICE_GAIN : undefined);
+      const position = gainToSliderPercent(sceneMix[group] ?? 1,
+        group === 'voice' ? MAX_SCENE_VOICE_GAIN : undefined,
+        group === 'voice' ? MAX_SCENE_VOICE_PERCENT : undefined);
       $(`scene-${group}-volume`).value = position; $(`scene-${group}-volume-value`).value = `${Math.round(position)}%`;
     }
   }

@@ -1,21 +1,22 @@
-import { scenes } from '../scenes/index.js?v=chat-message-anchor5';
+import { scenes } from '../scenes/index.js?v=act2-voice-range6';
 export { scenes };
 const KEY = 'alone-in-christmas-state-v6';
 const CHANNEL = 'alone-in-christmas-v6';
 const initial = () => ({ index: -1, elapsed: 0, playing: false, black: false, muted: false, volume: 1, musicVolume: 1, effectsVolume: 1, voiceVolume: 1, sceneAudio: {}, audioOutput: 'stage', updatedAt: Date.now(), revision: 0 });
 export const UNITY_SLIDER_PERCENT = 40;
 export const MAX_SLIDER_GAIN = 2.5;
-export const MAX_SCENE_VOICE_GAIN = 5;
+export const MAX_SCENE_VOICE_PERCENT = 200;
+export const MAX_SCENE_VOICE_GAIN = 10;
 const clamp = (value, min, max, fallback = 1) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
-export function sliderPercentToGain(value, maxGain = MAX_SLIDER_GAIN) {
-  const percent = clamp(value, 0, 100);
+export function sliderPercentToGain(value, maxGain = MAX_SLIDER_GAIN, maxPercent = 100) {
+  const percent = clamp(value, 0, maxPercent);
   if (percent <= UNITY_SLIDER_PERCENT) return percent / UNITY_SLIDER_PERCENT;
-  return 1 + (percent - UNITY_SLIDER_PERCENT) / (100 - UNITY_SLIDER_PERCENT) * (maxGain - 1);
+  return 1 + (percent - UNITY_SLIDER_PERCENT) / (maxPercent - UNITY_SLIDER_PERCENT) * (maxGain - 1);
 }
-export function gainToSliderPercent(value, maxGain = MAX_SLIDER_GAIN) {
+export function gainToSliderPercent(value, maxGain = MAX_SLIDER_GAIN, maxPercent = 100) {
   const gain = clamp(value, 0, maxGain);
   if (gain <= 1) return gain * UNITY_SLIDER_PERCENT;
-  return UNITY_SLIDER_PERCENT + (gain - 1) / (maxGain - 1) * (100 - UNITY_SLIDER_PERCENT);
+  return UNITY_SLIDER_PERCENT + (gain - 1) / (maxGain - 1) * (maxPercent - UNITY_SLIDER_PERCENT);
 }
 const storedGain = (value, maxGain = MAX_SLIDER_GAIN) => clamp(value, 0, maxGain);
 export function sceneAudioLevels(state, scene) {
@@ -70,7 +71,8 @@ export class SceneManager {
     if (!['music', 'voice'].includes(group) || !Number.isInteger(index) || index < 0 || index >= scenes.length) return;
     const sceneId = scenes[index].id;
     const maxGain = group === 'voice' ? MAX_SCENE_VOICE_GAIN : MAX_SLIDER_GAIN;
-    const sceneAudio = { ...(this.state.sceneAudio || {}), [sceneId]: { ...(this.state.sceneAudio?.[sceneId] || {}), [group]: sliderPercentToGain(value, maxGain) } };
+    const maxPercent = group === 'voice' ? MAX_SCENE_VOICE_PERCENT : 100;
+    const sceneAudio = { ...(this.state.sceneAudio || {}), [sceneId]: { ...(this.state.sceneAudio?.[sceneId] || {}), [group]: sliderPercentToGain(value, maxGain, maxPercent) } };
     this.update({ sceneAudio });
   }
   setAudioOutput(output) { if (output === 'stage' || output === 'operator') this.update({ audioOutput: output }); }
