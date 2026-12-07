@@ -4,17 +4,18 @@ export function notificationClock(baseClock, notifications, time) {
   return received.at(-1)?.receivedAt || baseClock;
 }
 
-// 手机收到内容时做短暂、轻柔的推近；保留大字阅读栏，避免把全部可读性押在手机字上。
+// 通知与聊天消息按共享时间轴推近；草稿则从输入开始一直放大到删除完成。
 export function phoneFocusIntervals(scene) {
   if (!scene) return [];
   const events = scene.type === 'phone' ? (scene.notifications || []).map(item => item.at)
     : scene.type === 'chat' ? (scene.messages || []).map(item => item.at)
       : scene.type === 'social' ? (scene.posts || []).map(item => item.at)
         : scene.type === 'call' ? [scene.phoneShowAt ?? 1] : [];
-  const intervals = events.map(start => ({ start, end: start + 1.35 }));
+  const focusDuration = scene.type === 'chat' ? 2.4 : 1.35;
+  const intervals = events.map(start => ({ start, end: start + focusDuration }));
   if (scene.type === 'draft') {
-    const typingEnd = Math.min(7.6, 2 + Array.from(scene.draft || '').length / 4 + .55);
-    intervals.push({ start: 2, end: typingEnd });
+    const deletionEnd = 8 + Array.from(scene.draft || '').length / 8 + .4;
+    intervals.push({ start: 2, end: Math.min(scene.duration ?? deletionEnd, deletionEnd) });
   }
   return intervals;
 }
