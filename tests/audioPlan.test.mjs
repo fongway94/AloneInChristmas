@@ -8,8 +8,11 @@ for (const scene of scenes) {
   for (const track of [scene.audio.music, ...(scene.audio.ambience || []), ...(scene.audio.effects || [])].filter(Boolean)) {
     assert.ok(existsSync(track.src), `${scene.id}: 缺少 ${track.src}`);
     if (track.kind === 'voice') {
-      assert.equal(track.volume, 1, `${scene.id}: original recording plays at unity track gain`);
-      assert.equal(track.playbackRate, undefined, `${scene.id}: original recording plays at native speed`);
+      assert.equal(track.volume, 1, `${scene.id}: source recording keeps unity gain`);
+      if (scene.id === 'ending' && track.src === 'assets/audio/ending-caption-narration.mp3') {
+        assert.equal(track.playbackRate, .85, 'generated finale narration reads slower');
+        assert.equal(track.preservePitch, true, 'generated finale narration keeps its pitch');
+      } else assert.equal(track.playbackRate, undefined, `${scene.id}: uploaded recordings retain native speed`);
     }
     if (track === scene.audio.music) {
       assert.equal(track.volume, 1, `${scene.id}: source music stays at unity gain`);

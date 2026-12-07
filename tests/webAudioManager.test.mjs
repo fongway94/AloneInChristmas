@@ -5,7 +5,7 @@ class FakeContext {
   resume() { this.state = 'running'; return Promise.resolve(); }
   decodeAudioData() { return Promise.resolve({duration: 10}); }
   createGain() { return { gain: { setValueAtTime(v) { this.value = v; }, setTargetAtTime(v) { this.value = v; } }, connect() {}, disconnect() {} }; }
-  createDynamicsCompressor() { this.compressorCount++; return { threshold:{value:0}, knee:{value:0}, ratio:{value:0}, attack:{value:0}, release:{value:0}, connect() {}, disconnect() {} }; }
+  createDynamicsCompressor() { this.compressorCount++; this.lastCompressor = { threshold:{value:0}, knee:{value:0}, ratio:{value:0}, attack:{value:0}, release:{value:0}, connect() {}, disconnect() {} }; return this.lastCompressor; }
   createBufferSource() {
     const node = { playbackRate: {value:1}, detune: {value:0}, connect() {}, disconnect() {}, start(when, offset) { this.started = true; this.offset = offset; }, stop() { this.stopped = true; }, onended: null };
     this.created.push(node); return node;
@@ -14,6 +14,26 @@ class FakeContext {
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => ({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)});
 const flush = async () => { for (let i=0;i<8;i++) await Promise.resolve(); };
+const priorAudioCtor = globalThis.Audio;
+class FakeHtmlAudio {
+  constructor(src) { this.src=src; this.duration=10; this.currentTime=0; this.readyState=1; this.paused=true; this.volume=1; }
+  play() { this.paused=false; return Promise.resolve(); }
+  pause() { this.paused=true; }
+}
+class MediaElementContext extends FakeContext {
+  createMediaElementSource() { return { connect() {}, disconnect() {} }; }
+}
+globalThis.Audio = FakeHtmlAudio;
+const pitchSafe = new WebAudioManager(false, MediaElementContext);
+pitchSafe.load({id:'slow-ending',audio:{volume:1,effects:[{src:'ending-caption.mp3',at:0,playbackRate:.85,preservePitch:true,playbackGain:2,kind:'voice'}]}});
+const pitchSafeTrack = pitchSafe.tracks[0], pitchSafeAudio = pitchSafe.fallbacks.get('ending-caption.mp3');
+assert.equal(pitchSafeTrack.htmlFallback,true,'pitch-preserved narration uses a media element through the shared Web Audio bus');
+assert.equal(pitchSafeAudio.audio.playbackRate,.85);
+assert.equal(pitchSafeAudio.audio.preservesPitch,true);
+pitchSafe.unlock(); pitchSafe.update(0,true,false,1,{voice:1});
+assert.equal(pitchSafeAudio.gainNode.gain.value,2,'the slowed HTML-media voice still supports playback gain');
+pitchSafe.stop();
+if (priorAudioCtor === undefined) delete globalThis.Audio; else globalThis.Audio = priorAudioCtor;
 const audio = new WebAudioManager(false, FakeContext), ctx = audio.context;
 const scene = (id, vol=.2) => ({id,audio:{music:{src:'song.mp3',loop:true,continuity:'song',volume:vol},effects:[{src:'message.wav',at:2,volume:.7}]}});
 audio.load(scene('one')); await flush();
@@ -73,7 +93,10 @@ loudMusic.update(1,true,false,.25,{music:1});
 assert.equal(loudMusic.tracks[0].currentVolume,.25,'global volume slider attenuates music without changing its source');
 loudMusic.update(1,true,false,1.5,{music:1});
 assert.equal(loudMusic.tracks[0].currentVolume,1.5,'the new slider mapping can boost unchanged source playback above unity');
-assert.equal(loudMusic.context.compressorCount,0, 'the mixer never inserts a dynamics compressor');
+assert.equal(loudMusic.context.compressorCount,1, 'one final-stage peak guard protects the summed mix');
+assert.equal(loudMusic.context.lastCompressor.threshold.value,-1, 'the peak guard only engages near full scale');
+assert.equal(loudMusic.context.lastCompressor.ratio.value,20, 'the limiter uses a high ratio only for over-threshold peaks');
+assert.equal(loudMusic.context.lastCompressor.attack.value,.003, 'the peak guard responds quickly to transients');
 loudMusic.stop();
 const slowVoice = new WebAudioManager(false, FakeContext);
 slowVoice.load({id:'slow-voice',audio:{effects:[{src:'slow.mp3',at:0,volume:1,kind:'voice',playbackRate:.96}]}}); await flush();

@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent } from './sceneManager.js?v=volume-headroom-v1';
-import { createAudioManager } from './createAudioManager.js?v=volume-headroom-v1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=final-caption-safe-voice1';
+import { createAudioManager } from './createAudioManager.js?v=final-caption-safe-voice1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;
@@ -55,7 +55,7 @@ $('output-operator').addEventListener('click', () => {
   localAudio.unlock?.();
   localAudio.preload?.(scenes.flatMap(scene => {
     const cfg = scene.audio; if (!cfg) return [];
-    return [...(cfg.music ? [cfg.music.src] : []), ...(cfg.ambience || []).map(item => item.src), ...(cfg.effects || []).map(track => track.src)];
+    return [...(cfg.music ? [cfg.music.src] : []), ...(cfg.ambience || []).map(item => item.src), ...(cfg.effects || []).filter(track => !track.preservePitch).map(track => track.src)];
   }).filter(Boolean));
   const scene = scenes[state.index], time = scene ? elapsed(state) : 0;
   const faded = scene?.fadeAt != null && time >= scene.fadeAt + scene.fadeDuration;
@@ -173,7 +173,7 @@ function render() {
   if (scene) {
     $('scene-audio-heading').textContent = `${scene.act} · ${scene.title}：独立音量`;
     for (const group of ['music', 'voice']) {
-      const position = gainToSliderPercent(sceneMix[group] ?? 1);
+      const position = gainToSliderPercent(sceneMix[group] ?? 1, group === 'voice' ? MAX_SCENE_VOICE_GAIN : undefined);
       $(`scene-${group}-volume`).value = position; $(`scene-${group}-volume-value`).value = `${Math.round(position)}%`;
     }
   }

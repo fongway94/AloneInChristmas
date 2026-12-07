@@ -31,7 +31,9 @@ assert.equal(ending.audio.music.fadeOut, undefined, 'the captions do not start t
 const generatedCaptionVoice = ending.audio.effects.find(track => track.src === 'assets/audio/ending-caption-narration.mp3');
 assert.ok(generatedCaptionVoice, 'the ending captions have a generated Mandarin voiceover');
 assert.equal(generatedCaptionVoice.at, 2, 'the voiceover starts after the caption appears');
-assert.equal(generatedCaptionVoice.volume, 1, 'the generated recording uses unity gain');
+assert.equal(generatedCaptionVoice.playbackRate, .85, 'the final caption is read 15% slower');
+assert.equal(generatedCaptionVoice.preservePitch, true, 'slowing the narration keeps its natural pitch');
+assert.equal(generatedCaptionVoice.volume, 1, 'the generated recording uses unity source gain');
 assert.ok(existsSync(generatedCaptionVoice.src), 'the generated voice asset is bundled');
 assert.ok(blackout, 'a dedicated pure-black scene follows the final caption');
 assert.equal(blackout.type, 'blackout');
