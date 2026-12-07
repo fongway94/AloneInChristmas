@@ -1,15 +1,28 @@
-import { scenes } from '../scenes/index.js?v=scene-audio-mix1';
+import { scenes } from '../scenes/index.js?v=volume-headroom-v1';
 export { scenes };
 const KEY = 'alone-in-christmas-state-v6';
 const CHANNEL = 'alone-in-christmas-v6';
 const initial = () => ({ index: -1, elapsed: 0, playing: false, black: false, muted: false, volume: 1, musicVolume: 1, effectsVolume: 1, voiceVolume: 1, sceneAudio: {}, audioOutput: 'stage', updatedAt: Date.now(), revision: 0 });
-const unit = value => Math.max(0, Math.min(1, Number.isFinite(Number(value)) ? Number(value) : 1));
+export const UNITY_SLIDER_PERCENT = 40;
+export const MAX_SLIDER_GAIN = 2.5;
+const clamp = (value, min, max, fallback = 1) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
+export function sliderPercentToGain(value) {
+  const percent = clamp(value, 0, 100);
+  if (percent <= UNITY_SLIDER_PERCENT) return percent / UNITY_SLIDER_PERCENT;
+  return 1 + (percent - UNITY_SLIDER_PERCENT) / (100 - UNITY_SLIDER_PERCENT) * (MAX_SLIDER_GAIN - 1);
+}
+export function gainToSliderPercent(value) {
+  const gain = clamp(value, 0, MAX_SLIDER_GAIN);
+  if (gain <= 1) return gain * UNITY_SLIDER_PERCENT;
+  return UNITY_SLIDER_PERCENT + (gain - 1) / (MAX_SLIDER_GAIN - 1) * (100 - UNITY_SLIDER_PERCENT);
+}
+const storedGain = value => clamp(value, 0, MAX_SLIDER_GAIN);
 export function sceneAudioLevels(state, scene) {
   const saved = scene?.id ? state.sceneAudio?.[scene.id] : null;
   return {
-    music: unit(state.musicVolume ?? 1) * unit(saved?.music ?? 1),
-    effects: unit(state.effectsVolume ?? 1),
-    voice: unit(state.voiceVolume ?? 1) * unit(saved?.voice ?? 1)
+    music: storedGain(state.musicVolume ?? 1) * storedGain(saved?.music ?? 1),
+    effects: storedGain(state.effectsVolume ?? 1),
+    voice: storedGain(state.voiceVolume ?? 1) * storedGain(saved?.voice ?? 1)
   };
 }
 export function elapsed(state, now = Date.now()) {
@@ -47,15 +60,15 @@ export class SceneManager {
   restart() { if (this.state.index >= 0 && this.state.index < scenes.length) this.go(this.state.index); }
   togglePlay() { if (this.state.index >= 0 && this.state.index < scenes.length) this.update({ playing: !this.state.playing }); }
   toggleMute() { this.update({ muted: !this.state.muted }); }
-  setVolume(value) { this.update({ volume: Math.max(0, Math.min(1, value)) }); }
+  setVolume(value) { this.update({ volume: sliderPercentToGain(value) }); }
   setGroupVolume(group, value) {
     if (!['music', 'effects', 'voice'].includes(group)) return;
-    this.update({ [group + 'Volume']: unit(value) });
+    this.update({ [group + 'Volume']: sliderPercentToGain(value) });
   }
   setSceneGroupVolume(group, value, index = this.state.index) {
     if (!['music', 'voice'].includes(group) || !Number.isInteger(index) || index < 0 || index >= scenes.length) return;
     const sceneId = scenes[index].id;
-    const sceneAudio = { ...(this.state.sceneAudio || {}), [sceneId]: { ...(this.state.sceneAudio?.[sceneId] || {}), [group]: unit(value) } };
+    const sceneAudio = { ...(this.state.sceneAudio || {}), [sceneId]: { ...(this.state.sceneAudio?.[sceneId] || {}), [group]: sliderPercentToGain(value) } };
     this.update({ sceneAudio });
   }
   setAudioOutput(output) { if (output === 'stage' || output === 'operator') this.update({ audioOutput: output }); }

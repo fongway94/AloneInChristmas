@@ -204,20 +204,22 @@ export class WebAudioManager {
       const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && track.transitionAt == null
         ? .35 + .65 * Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
-      // Total and group sliders only attenuate the original source; scene-specific levels arrive in levels.
+      // Slider levels and optional playbackGain adjust output only; the original media asset remains untouched.
       const groupVolume = track.kind === 'music' ? (levels.music ?? 1)
         : track.kind === 'effects' ? (levels.effects ?? 1)
           : track.kind === 'voice' ? (levels.voice ?? 1) : 1;
-      let volume = Math.max(0, Math.min(1, masterVolume * (this.scene.audio.volume ?? 1)
-        * (track.volume ?? 1) * groupVolume * fadeIn * fadeOut));
+      const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1))
+        * Math.min(1, Math.max(0, track.volume ?? 1));
+      const playbackGain = Math.max(0, track.playbackGain ?? 1);
+      let volume = Math.min(16, Math.max(0, masterVolume * groupVolume * sourceLevel * playbackGain * fadeIn * fadeOut));
       if (volume === 0) track.transitionAt = null;
       if (track.transitionAt != null) {
         const p = Math.min(1, (ctx.currentTime - track.transitionAt) / (track.transitionDuration ?? 1.2));
         volume = track.fromVolume + (volume - track.fromVolume) * p;
         if (p >= 1) track.transitionAt = null;
       }
-      // Keep playback at or below the source track's unity level; sliders only attenuate.
-      track.currentVolume = Math.max(0, Math.min(1, volume));
+      // Sliders may boost the unchanged source above unity; cap extreme combinations to avoid runaway gain.
+      track.currentVolume = Math.max(0, Math.min(16, volume));
       if (track.gain) track.gain.gain.setTargetAtTime(track.currentVolume, ctx.currentTime, .02);
     }
     // 驱动 HTML Audio 后备音轨

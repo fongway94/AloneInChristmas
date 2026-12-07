@@ -107,12 +107,14 @@ export class AudioManager {
       const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && !track.transitionAt
         ? .35 + .65 * Math.min(1, (Date.now() - (track.startedAt ?? Date.now())) / (track.fadeIn * 1000)) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
-      // 总音量作用于所有音轨；分组滑杆与当前画面的独立滑杆再分别微调，源文件不作处理或放大。
+      // 总音量、分组与本幕滑杆控制播放增益；原始媒体文件保持不变。
       const groupVolume = track.kind === 'music' ? (levels.music ?? 1)
         : track.kind === 'effects' ? (levels.effects ?? 1)
           : track.kind === 'voice' ? (levels.voice ?? 1) : 1;
-      let targetVolume = Math.max(0, Math.min(1, masterVolume * (this.scene.audio.volume ?? 1)
-        * (track.volume ?? 1) * groupVolume * fadeIn * fadeOut));
+      const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1))
+        * Math.min(1, Math.max(0, track.volume ?? 1));
+      const playbackGain = Math.max(0, track.playbackGain ?? 1);
+      let targetVolume = Math.min(16, Math.max(0, masterVolume * sourceLevel * playbackGain * groupVolume * fadeIn * fadeOut));
       if (targetVolume === 0) track.transitionAt = null;
       if (track.transitionAt) {
         const p = Math.min(1, (Date.now() - track.transitionAt) / (track.transitionDuration ?? 1200));

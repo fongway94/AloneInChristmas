@@ -17,7 +17,8 @@ assert.equal(first.at, 3, 'narration starts three seconds after the wording appe
 assert.equal(first.playbackRate, undefined, 'original recording plays at its native speed');
 assert.equal(question.playbackRate, undefined, 'final question also plays at its native speed');
 assert.equal(first.volume, 1, 'the opening recording uses unity track gain');
-assert.equal(question.volume, 1, 'the final question uses the same unity track gain');
+assert.equal(question.volume, 1, 'the generated source file is not rewritten or assigned extra source gain');
+assert.equal(question.playbackGain, 5.4, 'the quieter generated question is leveled to the preceding narration only at playback');
 assert.ok(Math.abs(question.at - first.at - 14.915918 - 1) < .002, 'the final question follows a full one-second pause after the original clip');
 assert.ok(existsSync(first.src));
 assert.ok(existsSync(question.src));

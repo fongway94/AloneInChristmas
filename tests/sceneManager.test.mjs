@@ -9,7 +9,11 @@ globalThis.localStorage = {
 };
 globalThis.BroadcastChannel = undefined;
 let now = 1000000; Date.now = () => now;
-const { SceneManager, elapsed, scenes, sceneAudioLevels } = await import('../js/sceneManager.js');
+const { SceneManager, elapsed, scenes, sceneAudioLevels, sliderPercentToGain, gainToSliderPercent } = await import('../js/sceneManager.js');
+assert.equal(sliderPercentToGain(40), 1, '40% preserves the current unity playback level');
+assert.equal(gainToSliderPercent(1), 40, 'existing unity settings remap to a visible 40% control position');
+assert.equal(sliderPercentToGain(100), 2.5, 'the top of the slider provides additional playback gain');
+assert.equal(gainToSliderPercent(.3), 12, 'legacy saved attenuation remains audible at its equivalent slider position');
 assert.equal(new Set(scenes.map(s => s.act)).size, 10);
 assert.equal(scenes.length, 21);
 assert.equal(scenes[0].id, 'opening-narration');
@@ -48,13 +52,13 @@ operator.togglePlay(); assert.equal(stage.state.playing, false); now += 10000; a
 operator.togglePlay(); now += 1000; assert.equal(elapsed(stage.state), 6.5);
 operator.toggleBlack(); assert.equal(stage.state.black, true); operator.toggleBlack(); assert.equal(stage.state.black, false);
 operator.setAudioOutput('operator'); assert.equal(stage.state.audioOutput, 'operator'); operator.setAudioOutput('stage'); assert.equal(stage.state.audioOutput, 'stage');
-operator.setGroupVolume('music', .3); assert.equal(stage.state.musicVolume, .3); operator.setGroupVolume('voice', .8); assert.equal(stage.state.voiceVolume, .8);
-operator.setSceneGroupVolume('music', .6); operator.setSceneGroupVolume('voice', .5);
-assert.deepEqual(stage.state.sceneAudio[scenes[0].id], { music: .6, voice: .5 }, 'current scene mixes sync and persist independently');
-assert.deepEqual(sceneAudioLevels(stage.state, scenes[0]), { music: .18, effects: 1, voice: .4 }, 'global and scene-specific mixes multiply');
-operator.go(1); assert.deepEqual(sceneAudioLevels(stage.state, scenes[1]), { music: .3, effects: 1, voice: .8 }, 'other scenes keep their own default levels');
-operator.go(0); assert.deepEqual(sceneAudioLevels(stage.state, scenes[0]), { music: .18, effects: 1, voice: .4 }, 'returning to a scene restores its saved levels');
-operator.toggleMute(); assert.equal(stage.state.muted, true); operator.setVolume(.5); assert.equal(stage.state.volume, .5); operator.toggleMute();
+operator.setGroupVolume('music', 40); assert.equal(stage.state.musicVolume, 1); operator.setGroupVolume('voice', 40); assert.equal(stage.state.voiceVolume, 1);
+operator.setSceneGroupVolume('music', 60); operator.setSceneGroupVolume('voice', 20);
+assert.deepEqual(stage.state.sceneAudio[scenes[0].id], { music: 1.5, voice: .5 }, 'current scene mixes sync and persist independently');
+assert.deepEqual(sceneAudioLevels(stage.state, scenes[0]), { music: 1.5, effects: 1, voice: .5 }, '40% preserves prior levels while higher per-scene positions boost');
+operator.go(1); assert.deepEqual(sceneAudioLevels(stage.state, scenes[1]), { music: 1, effects: 1, voice: 1 }, 'other scenes keep their own default levels');
+operator.go(0); assert.deepEqual(sceneAudioLevels(stage.state, scenes[0]), { music: 1.5, effects: 1, voice: .5 }, 'returning to a scene restores its saved levels');
+operator.toggleMute(); assert.equal(stage.state.muted, true); operator.setVolume(40); assert.equal(stage.state.volume, 1); operator.setVolume(100); assert.equal(stage.state.volume, 2.5); operator.toggleMute();
 operator.restart(); assert.equal(elapsed(stage.state), 0);
 now += (scenes[0].duration + 10) * 1000; assert.equal(stage.state.index, 0); // completion never auto-advances
 operator.togglePlay(); const held = elapsed(stage.state); assert.equal(stage.state.playing, false); now += 10000; assert.equal(elapsed(stage.state), held);
