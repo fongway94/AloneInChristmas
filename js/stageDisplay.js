@@ -1,7 +1,7 @@
 import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=scene-audio-mix1';
 import { createAudioManager } from './createAudioManager.js?v=scene-audio-mix1';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition } from './phoneTimeline.js';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-readability-zoom1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
 const preview = new URLSearchParams(location.search).has('preview');
@@ -115,6 +115,7 @@ function build(scene) {
   const haze = document.createElement('div'); haze.className = 'atmosphere'; layer.append(haze);
   const motionCanvas = document.createElement('canvas'); motionCanvas.className = 'motion-canvas'; motionCanvas.setAttribute('aria-hidden', 'true'); layer.append(motionCanvas);
   const motion = createAtmosphere(motionCanvas, scene.motion);
+  const phoneFocus = phoneFocusIntervals(scene);
   let phone = null; const cards = [];
   if (['phone', 'social', 'draft', 'chat', 'call'].includes(scene.type)) {
     phone = document.createElement('div'); phone.className = `phone phone-${scene.type}`;
@@ -212,7 +213,7 @@ function build(scene) {
   const fade = document.createElement('div'); fade.className = 'blackout'; layer.append(fade);
 
   root.append(layer);
-  return { layer, phone, cards, caption, readable, motion, lightReveal, motionFrame: null };
+  return { layer, phone, cards, caption, readable, motion, lightReveal, phoneFocus, motionFrame: null };
 }
 manager.subscribe(value => {
   state = value;
@@ -262,6 +263,7 @@ function frame() {
       const phoneVisible = time >= (scene.phoneShowAt ?? 1);
       phone.classList.toggle('phone-hidden', !phoneVisible);
       phone.classList.toggle('lit', phoneVisible);
+      phone.classList.toggle('message-focus', phoneVisible && phoneFocusActive(view.phoneFocus, time));
       if (scene.type === 'social') phone.classList.toggle('show-social', phoneVisible && time >= (scene.posts[0]?.at ?? 1.8));
       phone.classList.toggle('show-interface', phoneVisible && time >= 1.4);
       // 場景結束時關閉手機屏幕與訊息卡片（社交、電話等類型）

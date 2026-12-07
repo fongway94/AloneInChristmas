@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { notificationClock, socialPosition } from '../js/phoneTimeline.js';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from '../js/phoneTimeline.js';
 import { scenes } from '../scenes/index.js';
 const work = scenes.find(scene => scene.id === 'alarm-work');
 const notes = work.notifications;
@@ -15,4 +15,14 @@ assert.ok(socialPosition(social.posts, 7.55) > 0 && socialPosition(social.posts,
 assert.equal(socialPosition(social.posts, 8.2), 1);
 assert.equal(socialPosition(social.posts, 14), 2);
 assert.ok(social.posts.every((post, i, posts) => post.photo && post.caption && post.at < social.duration && (!i || post.at > posts[i - 1].at)));
-console.log('社交照片上滑与工作消息的模拟时间测试通过。');
+const workFocus = phoneFocusIntervals(work);
+assert.equal(workFocus.length, notes.length, 'each work notification gets its own gentle focus interval');
+assert.equal(phoneFocusActive(workFocus, 9), true);
+assert.equal(phoneFocusActive(workFocus, 10.86), false, 'the phone eases back out after the final closely spaced notification');
+const chat = scenes.find(scene => scene.id === 'friends-whatsapp');
+assert.equal(phoneFocusIntervals(chat).length, chat.messages.length, 'each group message triggers a short push-in');
+const draft = scenes.find(scene => scene.id === 'unsent-draft');
+assert.equal(phoneFocusActive(phoneFocusIntervals(draft), 3), true, 'typing receives a longer reading focus');
+assert.equal(phoneFocusActive(phoneFocusIntervals(draft), 8), true, 'the deletion beat gets a separate push-in');
+assert.equal(phoneFocusIntervals(scenes.find(scene => scene.id === 'family-call')).length, 1, 'incoming call has a brief focus cue');
+console.log('手机讯息轻柔推近／拉远与时间轴测试通过。');
