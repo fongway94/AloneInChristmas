@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=bigger-scene-words3';
-import { createAudioManager } from './createAudioManager.js?v=bigger-scene-words3';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=chat-frame-delay4';
+import { createAudioManager } from './createAudioManager.js?v=chat-frame-delay4';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=phone-effects5';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=chat-frame-delay4';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();

@@ -1,14 +1,14 @@
-import prologue from './prologue.js?v=bigger-scene-words3';
-import actOne from './scene01.js?v=bigger-scene-words3';
-import actTwo from './scene02.js?v=bigger-scene-words3';
-import actThree from './scene03.js?v=bigger-scene-words3';
-import actFour from './scene04.js?v=bigger-scene-words3';
-import actFive from './scene05.js?v=bigger-scene-words3';
-import actSix from './scene06.js?v=bigger-scene-words3';
-import actSeven from './scene07.js?v=bigger-scene-words3';
-import actEight from './scene08.js?v=bigger-scene-words3';
-import actNine from './scene09.js?v=bigger-scene-words3';
-import { withAudio } from './audioPlan.js?v=bigger-scene-words3';
+import prologue from './prologue.js?v=chat-frame-delay4';
+import actOne from './scene01.js?v=chat-frame-delay4';
+import actTwo from './scene02.js?v=chat-frame-delay4';
+import actThree from './scene03.js?v=chat-frame-delay4';
+import actFour from './scene04.js?v=chat-frame-delay4';
+import actFive from './scene05.js?v=chat-frame-delay4';
+import actSix from './scene06.js?v=chat-frame-delay4';
+import actSeven from './scene07.js?v=chat-frame-delay4';
+import actEight from './scene08.js?v=chat-frame-delay4';
+import actNine from './scene09.js?v=chat-frame-delay4';
+import { withAudio } from './audioPlan.js?v=chat-frame-delay4';
 const all = [...prologue, ...actOne, ...actTwo, ...actThree, ...actFour, ...actFive, ...actSix, ...actSeven, ...actEight, ...actNine];
 function defaultMotion(scene) {
   if (scene.background.includes('penang-bills')) return { preset: 'rain-left', intensity: .85 };

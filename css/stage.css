@@ -95,6 +95,6 @@
 /* Typing and WhatsApp messages get a much closer, readable phone framing. */
 .phone{transform-origin:50% 86%}
 .phone.typing-focus,.phone.chat-focus{transform:scale(2.15)}
-.phone.chat-focus{transform-origin:50% 38%}
+.phone.chat-focus{transform-origin:50% 60%}
 .draft-input{font-size:3.8cqh!important;line-height:1.3!important}
 @media(prefers-reduced-motion:reduce){.phone.typing-focus,.phone.chat-focus{transform:none}}
