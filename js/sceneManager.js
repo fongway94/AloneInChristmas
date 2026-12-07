@@ -1,4 +1,4 @@
-import { scenes } from '../scenes/index.js?v=final-caption-safe-voice1';
+import { scenes } from '../scenes/index.js?v=prelude-phone-readability2';
 export { scenes };
 const KEY = 'alone-in-christmas-state-v6';
 const CHANNEL = 'alone-in-christmas-v6';

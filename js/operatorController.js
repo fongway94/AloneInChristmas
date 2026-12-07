@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=final-caption-safe-voice1';
-import { createAudioManager } from './createAudioManager.js?v=final-caption-safe-voice1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=prelude-phone-readability2';
+import { createAudioManager } from './createAudioManager.js?v=prelude-phone-readability2';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;

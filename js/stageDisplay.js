@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=final-caption-safe-voice1';
-import { createAudioManager } from './createAudioManager.js?v=final-caption-safe-voice1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=prelude-phone-readability2';
+import { createAudioManager } from './createAudioManager.js?v=prelude-phone-readability2';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-readability-zoom1';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-readability-focus2';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
 const preview = new URLSearchParams(location.search).has('preview');
@@ -202,7 +202,7 @@ function build(scene) {
     layer.append(phone);
   }
   let readable = null;
-  if (['phone', 'chat', 'draft'].includes(scene.type)) {
+  if (['phone', 'chat'].includes(scene.type)) {
     readable = document.createElement('div'); readable.className = 'stage-readable'; readable.setAttribute('aria-hidden', 'true');
     const sender = document.createElement('div'); sender.className = 'stage-readable-sender';
     const message = document.createElement('div'); message.className = 'stage-readable-message';
@@ -263,7 +263,9 @@ function frame() {
       const phoneVisible = time >= (scene.phoneShowAt ?? 1);
       phone.classList.toggle('phone-hidden', !phoneVisible);
       phone.classList.toggle('lit', phoneVisible);
-      phone.classList.toggle('message-focus', phoneVisible && phoneFocusActive(view.phoneFocus, time));
+      const focusActive = phoneVisible && phoneFocusActive(view.phoneFocus, time);
+      phone.classList.toggle('message-focus', focusActive);
+      phone.classList.toggle('typing-focus', scene.type === 'draft' && focusActive);
       if (scene.type === 'social') phone.classList.toggle('show-social', phoneVisible && time >= (scene.posts[0]?.at ?? 1.8));
       phone.classList.toggle('show-interface', phoneVisible && time >= 1.4);
       // 場景結束時關閉手機屏幕與訊息卡片（社交、電話等類型）
@@ -291,11 +293,6 @@ function frame() {
         } else if (scene.type === 'chat') {
           const messages = scene.messages || [], current = messages.filter(item => time >= item.at).at(-1);
           if (current) { senderText = current.sender; messageText = current.message; showReadable = phoneVisible; }
-        } else if (scene.type === 'draft' && phoneVisible) {
-          const chars = Array.from(scene.draft), typed = Math.min(chars.length, Math.max(0, Math.floor((time - 2) * 4)));
-          const deleted = Math.max(0, Math.floor((time - 8) * 8));
-          messageText = chars.slice(0, Math.max(0, typed - deleted)).join('');
-          senderText = '正在输入讯息'; showReadable = messageText.length > 0;
         }
         readable.classList.toggle('visible', showReadable);
         readable.querySelector('.stage-readable-sender').textContent = senderText;
