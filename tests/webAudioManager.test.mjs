@@ -69,6 +69,8 @@ loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volu
 loudMusic.unlock(); loudMusic.update(1,true,false,1,{music:1});
 assert.equal(loudMusic.tracks[0].currentVolume,1, 'music output cannot exceed unity even if an old config requests extra gain');
 assert.equal(loudMusic.tracks[0].compressor,undefined, 'music bypasses dynamics compression');
+loudMusic.update(1,true,false,.25,{music:1});
+assert.equal(loudMusic.tracks[0].currentVolume,.75,'global volume slider also attenuates music without changing its source');
 assert.equal(loudMusic.context.compressorCount,0, 'the mixer never inserts a dynamics compressor');
 loudMusic.stop();
 const slowVoice = new WebAudioManager(false, FakeContext);

@@ -11,7 +11,7 @@ const manager = new AudioManager();
 manager.load({ audio: { volume: 1, effects: [{ src: 'prayer.mp3', at: 2, end: 20.7, volume: 1 }] } });
 const a = manager.tracks[0].audio;
 manager.update(1, true, false); assert.equal(a.playCount, 0);
-manager.update(3, true, false, .5); assert.equal(a.playCount, 1); assert.equal(a.volume, 1); assert.equal(a.currentTime, 1); // per-track output does not apply the master fader
+manager.update(3, true, false, .5); assert.equal(a.playCount, 1); assert.equal(a.volume, .5); assert.equal(a.currentTime, 1); // master fader applies to the original track without altering its source
 manager.update(5, false, false); assert.equal(a.paused, true);
 fakeNow += 1001; manager.update(5, true, false); assert.equal(a.paused, false); assert.equal(a.currentTime, 3);
 manager.update(6, true, true); assert.equal(a.paused, true);
@@ -22,6 +22,13 @@ originalVoice.load({id:'recording',audio:{volume:1,effects:[{src:'recording.mp4'
 originalVoice.update(0,true,false);
 assert.equal(originalVoice.tracks[0].audio.volume,1,'original recording plays at unity gain without an extra trim');
 originalVoice.stop();
+const layeredMix = new AudioManager();
+layeredMix.load({id:'layered-mix',audio:{volume:1,music:{src:'song.mp3',volume:.8},effects:[{src:'voice.mp3',volume:1,kind:'voice'},{src:'effect.wav',volume:.6,kind:'effects'}]}});
+layeredMix.update(0,true,false,.5,{music:.4,voice:.2,effects:.3});
+assert.ok(Math.abs(layeredMix.tracks[0].audio.volume-.16)<1e-9,'global and scene music sliders attenuate without boosting the music');
+assert.ok(Math.abs(layeredMix.tracks[1].audio.volume-.1)<1e-9,'global and scene voice sliders control the original recording');
+assert.ok(Math.abs(layeredMix.tracks[2].audio.volume-.09)<1e-9,'master and effects-group sliders control sound effects');
+layeredMix.stop();
 const closingFade = new AudioManager();
 closingFade.load({id:'closing-blackout',audio:{music:{src:'closing-theme.mp3',loop:true,volume:.8,end:8,fadeOut:8}}});
 const closingMusic = closingFade.tracks[0].audio;

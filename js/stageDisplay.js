@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=ending-caption-ai1';
-import { createAudioManager } from './createAudioManager.js?v=ending-caption-ai1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=scene-audio-mix1';
+import { createAudioManager } from './createAudioManager.js?v=scene-audio-mix1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition } from './phoneTimeline.js';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
@@ -67,7 +67,9 @@ function playTypingClick() {
   osc.type = 'sine';
   osc.frequency.setValueAtTime(1100, typingCtx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(900, typingCtx.currentTime + 0.04);
-  const effectsVolume = state ? state.effectsVolume ?? 1 : 1;
+  const effectsVolume = state
+    ? (state.muted || state.audioOutput === 'operator' ? 0 : (state.effectsVolume ?? 1) * (state.volume ?? 1))
+    : 1;
   gain.gain.setValueAtTime(0.12 * effectsVolume, typingCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, typingCtx.currentTime + 0.05);
   osc.connect(gain).connect(typingCtx.destination);
@@ -218,10 +220,12 @@ manager.subscribe(value => {
     currentIndex = value.index; currentRun = value.runId;
     const scene = scenes[currentIndex];
     view = build(scene); audio.load(scene); preloadNextScene(currentIndex); xmasSynth.stop();
-    if (scene?.synthTune && value.playing && !value.black && !value.muted && value.audioOutput !== 'operator') xmasSynth.play(scene.synthTune, 0.12);
+    if (scene?.synthTune && value.playing && !value.black && !value.muted && value.audioOutput !== 'operator') {
+      xmasSynth.play(scene.synthTune, 0.12 * (value.volume ?? 1) * sceneAudioLevels(value, scene).music);
+    }
   }
-  if (!value.playing || value.muted) { audio.update(0, false, true); xmasSynth.setVolume(0); }
-  else if (value.audioOutput !== 'operator' && scenes[value.index]?.synthTune) xmasSynth.setVolume(0.12);
+  if (!value.playing || value.muted || value.audioOutput === 'operator') { audio.update(0, false, true); xmasSynth.setVolume(0); }
+  else if (scenes[value.index]?.synthTune) xmasSynth.setVolume(0.12 * (value.volume ?? 1) * sceneAudioLevels(value, scenes[value.index]).music);
 });
 function frame() {
   const scene = scenes[state.index];
@@ -302,7 +306,7 @@ function frame() {
     // 使用 rawTime（實際流逝時間）而非截斷於 scene.duration 的 time，避免音軌
     // 在場景結束後被反覆 seek 回舊位置而聽起來像停止。
     // 只有操作員暫停（playing=false）或靜音/輸出至操作台時才停止音軌。
-    audio.update(rawTime, state.playing, state.muted || state.audioOutput === 'operator', state.volume ?? 1, { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 });
+    audio.update(rawTime, state.playing, state.muted || state.audioOutput === 'operator', state.volume ?? 1, sceneAudioLevels(state, scene));
   } else audio.update(0, state.playing, state.muted || state.audioOutput === 'operator');
   if (soundChannel && Date.now() - lastSoundReport > 1500) {
     soundChannel.postMessage({ status: audio.status?.() || '请点击舞台画面启用声音', at: Date.now() }); lastSoundReport = Date.now();
@@ -329,7 +333,7 @@ if (!preview) {
     const time = elapsed(state);
     // 音樂不應因畫面淡出或黑屏而中斷；只有暫停/靜音/輸出操作台才停止音軌。
     audio.update(time, state.playing, state.muted || state.audioOutput === 'operator', state.volume ?? 1,
-      { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 }, true);
+      sceneAudioLevels(state, scene), true);
   });
   // Click/tap the stage to advance; standby/end states and any future interactive controls are ignored.
   root.addEventListener('click', event => {
