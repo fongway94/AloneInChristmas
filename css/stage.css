@@ -80,3 +80,8 @@
 .stage-readable.visible{opacity:1;transform:translateY(0)}
 .stage-readable-sender{font-size:2.6cqh;line-height:1.2;color:#ffe19a;font-weight:700;margin-bottom:.8cqh}
 .stage-readable-message{font-size:5.1cqh;line-height:1.23;font-weight:750;letter-spacing:.015em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 .15cqh .8cqh #000}
+
+/* Incoming phone content gets a restrained push-in, then eases back while the large reading panel stays fixed. */
+.phone{transform:scale(1);transform-origin:50% 48%;transition:transform .65s cubic-bezier(.2,.75,.25,1),filter 2s,opacity 1.5s ease}
+.phone.message-focus{transform:scale(1.055)}
+@media(prefers-reduced-motion:reduce){.phone{transition:filter 2s,opacity 1.5s ease}.phone.message-focus{transform:none}}
