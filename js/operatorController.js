@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=scene-audio-mix1';
-import { createAudioManager } from './createAudioManager.js?v=scene-audio-mix1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent } from './sceneManager.js?v=volume-headroom-v1';
+import { createAudioManager } from './createAudioManager.js?v=volume-headroom-v1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;
@@ -162,18 +162,19 @@ function render() {
   else $('output-status').textContent = remoteSound && Date.now() - remoteSound.at < 5000
     ? '舞台窗口：' + remoteSound.status : '请打开舞台窗口，并在舞台页面点击或轻触一次。';
   $('audio-toggle').textContent = state.muted ? '全部声音：静音' : '全部声音：开启';
-  $('audio-volume').value = state.volume ?? 1; $('audio-volume-value').value = `${Math.round((state.volume ?? 1) * 100)}%`;
+  const masterPosition = gainToSliderPercent(state.volume ?? 1);
+  $('audio-volume').value = masterPosition; $('audio-volume-value').value = `${Math.round(masterPosition)}%`;
   for (const group of ['music', 'effects', 'voice']) {
-    const value = state[group + 'Volume'] ?? 1;
-    $(group + '-volume').value = value; $(`${group}-volume-value`).value = `${Math.round(value * 100)}%`;
+    const position = gainToSliderPercent(state[group + 'Volume'] ?? 1);
+    $(group + '-volume').value = position; $(`${group}-volume-value`).value = `${Math.round(position)}%`;
   }
   const sceneMix = scene ? state.sceneAudio?.[scene.id] || {} : {};
   $('scene-audio-mix').hidden = !scene;
   if (scene) {
     $('scene-audio-heading').textContent = `${scene.act} · ${scene.title}：独立音量`;
     for (const group of ['music', 'voice']) {
-      const value = sceneMix[group] ?? 1;
-      $(`scene-${group}-volume`).value = value; $(`scene-${group}-volume-value`).value = `${Math.round(value * 100)}%`;
+      const position = gainToSliderPercent(sceneMix[group] ?? 1);
+      $(`scene-${group}-volume`).value = position; $(`scene-${group}-volume-value`).value = `${Math.round(position)}%`;
     }
   }
   $('black').classList.toggle('active', state.black); $('black').querySelector('strong').textContent = state.black ? '解除黑场' : '黑场';

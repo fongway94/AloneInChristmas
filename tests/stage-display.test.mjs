@@ -19,13 +19,14 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=phone-readability-zoom1/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=phone-readability-zoom1/, 'deploy updated projector styles');
+assert.match(index, /stageDisplay\.js\?v=volume-headroom-v1/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=volume-headroom-v1/, 'deploy updated projector styles');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(styles, /\.phone\.message-focus\{transform:scale\(1\.055\)\}/, 'phone gets a restrained zoom-in while messages arrive');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'phone zoom respects reduced-motion preferences');
-assert.match(operatorHtml, /id="scene-music-volume"[^>]*step="0\.1"/, 'operator has 10% scene-specific music adjustments');
-assert.match(operatorHtml, /id="scene-voice-volume"[^>]*step="0\.1"/, 'operator has 10% scene-specific voice adjustments');
+assert.match(operatorHtml, /id="scene-music-volume"[^>]*max="100" step="10" value="40"/, 'scene music starts at the unity-output baseline with 10-point controls');
+assert.match(operatorHtml, /id="scene-voice-volume"[^>]*max="100" step="10" value="40"/, 'scene voice starts at the unity-output baseline with room to boost');
+assert.match(operatorHtml, /40% 保持目前原有播放电平/, 'the console explains that 40% preserves current loudness');
 assert.match(operator, /setSceneGroupVolume\(group, event\.target\.value\)/, 'scene settings are saved via the shared show state');
 assert.match(operator, /sceneAudioLevels\(state, scene\)/, 'operator output applies the stored per-scene mix');
 assert.match(stage, /sceneAudioLevels\(state, scene\)/, 'stage output applies synced per-scene levels');

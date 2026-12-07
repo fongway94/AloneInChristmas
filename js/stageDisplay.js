@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=scene-audio-mix1';
-import { createAudioManager } from './createAudioManager.js?v=scene-audio-mix1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=volume-headroom-v1';
+import { createAudioManager } from './createAudioManager.js?v=volume-headroom-v1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-readability-zoom1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';

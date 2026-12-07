@@ -63,14 +63,16 @@ assert.ok(Math.abs(outgoingGain.gain.value - .25) < .01, 'outgoing theme fades f
 assert.ok(Math.abs(bridge.tracks[0].currentVolume - .25) < .01, 'incoming theme rises smoothly in sync with outgoing fade');
 bridge.context.currentTime = 6.3; bridge.update(0,true,false);
 assert.equal(bridge.retiring.length,0); bridge.stop(); globalThis.fetch = fetchBeforeBridge;
-// Music is never boosted or compressed; playback is capped at source unity.
+// The unchanged source remains unboosted unless the user slider or explicit playback match requests gain.
 const loudMusic = new WebAudioManager(false, FakeContext);
 loudMusic.load({id:'loud-music',audio:{music:{src:'loud-song.mp3',loop:true,volume:3}}}); await flush();
 loudMusic.unlock(); loudMusic.update(1,true,false,1,{music:1});
-assert.equal(loudMusic.tracks[0].currentVolume,1, 'music output cannot exceed unity even if an old config requests extra gain');
+assert.equal(loudMusic.tracks[0].currentVolume,1, 'legacy per-track values above unity are still capped');
 assert.equal(loudMusic.tracks[0].compressor,undefined, 'music bypasses dynamics compression');
 loudMusic.update(1,true,false,.25,{music:1});
-assert.equal(loudMusic.tracks[0].currentVolume,.75,'global volume slider also attenuates music without changing its source');
+assert.equal(loudMusic.tracks[0].currentVolume,.25,'global volume slider attenuates music without changing its source');
+loudMusic.update(1,true,false,1.5,{music:1});
+assert.equal(loudMusic.tracks[0].currentVolume,1.5,'the new slider mapping can boost unchanged source playback above unity');
 assert.equal(loudMusic.context.compressorCount,0, 'the mixer never inserts a dynamics compressor');
 loudMusic.stop();
 const slowVoice = new WebAudioManager(false, FakeContext);
@@ -83,10 +85,18 @@ assert.equal(slowTrack.gain.gain.value,1,'original voice recording uses unity pl
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();
+const matchedQuestion = new WebAudioManager(false, FakeContext);
+matchedQuestion.load({id:'opening',audio:{volume:1,effects:[{src:'opening-part2.mp3',at:0,volume:1,playbackGain:5.4,kind:'voice'}]}}); await flush();
+matchedQuestion.unlock(); matchedQuestion.update(0,true,false,1,{voice:1});
+assert.equal(matchedQuestion.tracks[0].currentVolume,5.4,'quieter generated narration gets playback-only gain to match the preceding clip');
+assert.equal(matchedQuestion.tracks[0].compressor,undefined,'loudness matching does not compress or rewrite the generated asset');
+matchedQuestion.update(0,true,false,2.5,{voice:1});
+assert.equal(matchedQuestion.tracks[0].currentVolume,13.5,'the user still has room to raise the matched voice from the 40% baseline');
+matchedQuestion.stop();
 const louderCall = new WebAudioManager(false, FakeContext);
 louderCall.load({id:'family-call',audio:{volume:.7,effects:[{src:'Music/passaway.mp4',at:7,volume:4,kind:'voice'}]}}); await flush();
 louderCall.unlock(); louderCall.update(7,true,false);
-assert.equal(louderCall.tracks[0].currentVolume,1,'even a legacy high voice gain cannot exceed unity playback level');
+assert.equal(louderCall.tracks[0].currentVolume,.7,'legacy track gain above unity cannot alter an uploaded source, but the scene trim remains');
 louderCall.stop();
 // If a track decodes after its scene has begun, its fade still starts at its actual playback onset.
 const lateFade = new WebAudioManager(false, FakeContext);
