@@ -12,7 +12,8 @@ assert.match(stage, /key === 'arrowright'\) manager\.next\(\)/, 'right arrow adv
 assert.match(stage, /key === 'arrowleft'\) manager\.previous\(\)/, 'left arrow goes back from the stage window');
 assert.match(stage, /showFullscreenPrompt\(\);\s*document\.addEventListener\('fullscreenchange'/, 'fullscreen fallback must be visible without waiting for browser auto-fullscreen');
 assert.match(stage, /fullscreenPrompt\.addEventListener\('click'/, 'the visible fallback must request fullscreen from a user gesture');
-assert.match(stage, /if \(\['phone', 'chat'\]\.includes\(scene\.type\)\)/, 'only incoming phone and chat messages receive the readability duplicate');
+assert.match(stage, /if \(scene\.type === 'phone'\) \{\s*readable = document\.createElement\('div'\)/, 'only work notifications use the large duplicate reading panel');
+assert.doesNotMatch(stage, /senderText = current\.sender; messageText = current\.message/, 'WhatsApp messages stay inside the phone without a duplicate box below');
 assert.doesNotMatch(stage, /stage-readable[\s\S]{0,600}scene\.type === 'draft'/, 'draft typing stays inside the phone instead of adding an ugly duplicate text box');
 assert.match(index, /id="stage"[^>]*tabindex="0"/, 'the stage is keyboard-focusable');
 assert.match(stage, /root\.focus\(\{ preventScroll: true \}\)/, 'a stage click focuses the display for a presentation remote');
@@ -20,9 +21,12 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=prelude85-chat-focus3/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=prelude85-chat-focus3/, 'deploy updated projector styles');
+assert.match(index, /stageDisplay\.js\?v=audio-effects-routing2/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=audio-effects-routing2/, 'deploy updated projector styles');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
+assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
+assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
+assert.doesNotMatch(stage, /typingCtx/, 'typing no longer creates an independent autoplay-locked AudioContext');
 assert.match(styles, /\.phone\.message-focus\{transform:scale\(1\.055\)\}/, 'phone gets a restrained zoom-in while messages arrive');
 assert.match(stage, /phone\.classList\.toggle\('chat-focus', scene\.type === 'chat' && focusActive\)/, 'WhatsApp messages share the strong reading focus');
 assert.match(styles, /\.phone\.typing-focus,\.phone\.chat-focus\{transform:scale\(1\.7\)\}/, 'typing and WhatsApp messages use the large phone zoom');

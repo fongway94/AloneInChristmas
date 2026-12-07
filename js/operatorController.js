@@ -1,5 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=prelude85-chat-focus3';
-import { createAudioManager } from './createAudioManager.js?v=prelude85-chat-focus3';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=audio-effects-routing2';
+import { createAudioManager } from './createAudioManager.js?v=audio-effects-routing2';
+import { draftTextLength } from './phoneTimeline.js?v=phone-effects5';
+import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;
@@ -113,7 +115,7 @@ let state; manager.subscribe(value => {
   } else if (!selected && localSelected) localAudio.stop();
   localSelected = selected;
 });
-let lastUpcomingIndex = null;
+let lastUpcomingIndex = null, lastLocalDraftLen = 0;
 function renderUpcoming(index) {
   if (lastUpcomingIndex === index) return;
   lastUpcomingIndex = index;
@@ -157,6 +159,12 @@ function render() {
   // 音樂不應因黑屏（state.black）而中斷；只有暫停/靜音才停止音軌。
   if (localOutput) localAudio.update(rawTime, !!scene && state.playing, state.muted, state.volume ?? 1,
     sceneAudioLevels(state, scene));
+  const draftLen = scene?.type === 'draft' ? draftTextLength(scene, rawTime) : 0;
+  if (localOutput && scene?.type === 'draft' && state.playing && !state.muted && draftLen !== lastLocalDraftLen) {
+    const typingVolume = (state.volume ?? 1) * (scene.audio.volume ?? 1) * sceneAudioLevels(state, scene).effects;
+    playTypingClick(localAudio, typingVolume);
+  }
+  lastLocalDraftLen = draftLen;
   if (state.muted || (state.volume ?? 1) === 0) $('output-status').textContent = '全部声音已静音，或总音量为零。';
   else if (localOutput) $('output-status').textContent = '本操作台：' + (localAudio.status?.() || '已选择；如无声音，请再次点击本操作台播放。');
   else $('output-status').textContent = remoteSound && Date.now() - remoteSound.at < 5000

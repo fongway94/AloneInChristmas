@@ -74,14 +74,10 @@ export function withAudio(scene) {
     result.effects.push(fx('alarm', 8.5, 1));
     result.effects.push(...scene.notifications.map(n => fx('message', n.at, 1)));
   }
-  if (scene.id === 'work-pressure') result.effects.push(...scene.notifications.map(n => fx('message', n.at, 1)));
   if (scene.id === 'family-call') result.effects.push(fx('ring', 5, 1));
-  if (scene.id === 'room-dark') result.effects.push(fx('message', 2, 1));
   if (scene.id === 'friends-whatsapp') result.effects.push(...scene.messages.map(m => fx('message', m.at, 1)));
-  if (scene.id === 'wake-to-celebration') result.effects.push(fx('firework', 1, .90));
   // 第六幕：人群声已经通过环境音（crowd）体现，不需要额外手机叮咚声
   if (scene.id === 'window-fireworks') result.effects.push(...[0, 1.8, 4.9].map(t => fx('firework', t, .90, { repeatEvery: 11 })));
-  if (scene.id === 'play-time') result.effects.push(fx('message', 2, 1));
   const byName = new Map();
   for (const item of result.effects) {
     const name = item.name + (item.repeatEvery ? `（每 ${item.repeatEvery} 秒重复）` : '');

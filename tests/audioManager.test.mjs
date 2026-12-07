@@ -22,6 +22,11 @@ originalVoice.load({id:'recording',audio:{volume:1,effects:[{src:'recording.mp4'
 originalVoice.update(0,true,false);
 assert.equal(originalVoice.tracks[0].audio.volume,1,'original recording plays at unity gain without an extra trim');
 originalVoice.stop();
+const lateSfx = new AudioManager();
+lateSfx.load({id:'late-sfx',audio:{effects:[{src:'assets/audio/sfx/message-v2.wav',at:0,volume:1,kind:'effects'}]}});
+lateSfx.update(.2,true,false);
+assert.equal(lateSfx.tracks[0].audio.currentTime,0,'short SFX starts at its attack instead of seeking into its tail');
+lateSfx.stop();
 const slowNarration = new AudioManager();
 slowNarration.load({id:'slow-ending-caption',audio:{effects:[{src:'ending-caption.mp3',at:0,playbackRate:.85,preservePitch:true,kind:'voice'}]}});
 assert.equal(slowNarration.tracks[0].audio.playbackRate,.85);

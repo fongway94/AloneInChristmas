@@ -24,6 +24,15 @@ export function phoneFocusActive(intervals, time) {
   return intervals.some(({ start, end }) => time >= start && time < end);
 }
 
+// Keep the animated draft and its typing ticks synchronized to the shared scene clock.
+export function draftTextLength(scene, time) {
+  if (scene?.type !== 'draft') return 0;
+  const length = Array.from(scene.draft || '').length;
+  const typed = Math.min(length, Math.max(0, Math.floor((time - 2) * 4)));
+  const deleted = Math.max(0, Math.floor((time - 8) * 8));
+  return Math.max(0, typed - deleted);
+}
+
 // 将帖子间的平滑上滑位置映射为帖子高度的倍数。
 export function socialPosition(posts, time) {
   return posts.slice(1).reduce((position, post) => {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from '../js/phoneTimeline.js';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from '../js/phoneTimeline.js';
 import { scenes } from '../scenes/index.js';
 const work = scenes.find(scene => scene.id === 'alarm-work');
 const notes = work.notifications;
@@ -31,5 +31,9 @@ assert.equal(phoneFocusActive(typingFocus, 3), true, 'typing receives a strong c
 assert.equal(phoneFocusActive(typingFocus, 8), true, 'the phone remains zoomed while the typed message waits to be deleted');
 assert.equal(phoneFocusActive(typingFocus, typingFocus[0].end - .01), true, 'the close-up stays active through the complete deletion');
 assert.equal(phoneFocusActive(typingFocus, typingFocus[0].end), false, 'the phone zooms out after deletion finishes');
+const draftLength = Array.from(draft.draft).length;
+assert.equal(draftTextLength(draft, 2 + draftLength / 4), draftLength, 'typing reaches the complete message on schedule');
+assert.equal(draftTextLength(draft, 8), draftLength, 'the message remains visible through the pause before deletion');
+assert.equal(draftTextLength(draft, 8 + draftLength / 8), 0, 'deletion completes before the zoom-out interval ends');
 assert.equal(phoneFocusIntervals(scenes.find(scene => scene.id === 'family-call')).length, 1, 'incoming call has a brief focus cue');
 console.log('手机讯息轻柔推近／拉远与时间轴测试通过。');
