@@ -1,6 +1,6 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=chat-frame-delay4';
-import { createAudioManager } from './createAudioManager.js?v=chat-frame-delay4';
-import { draftTextLength } from './phoneTimeline.js?v=chat-frame-delay4';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=chat-message-anchor5';
+import { createAudioManager } from './createAudioManager.js?v=chat-message-anchor5';
+import { draftTextLength } from './phoneTimeline.js?v=chat-message-anchor5';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();

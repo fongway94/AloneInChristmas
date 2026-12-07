@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=chat-frame-delay4';
-import { createAudioManager } from './createAudioManager.js?v=chat-frame-delay4';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=chat-message-anchor5';
+import { createAudioManager } from './createAudioManager.js?v=chat-message-anchor5';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=chat-frame-delay4';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=chat-message-anchor5';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
@@ -82,6 +82,12 @@ function socialAvatar(photo, label) {
   const ring = document.createElement('span'); ring.className = 'ig-avatar';
   const image = document.createElement('img'); image.src = photo; image.alt = ''; ring.append(image);
   ring.setAttribute('aria-label', label); return ring;
+}
+function verticalCenterWithin(element, ancestor) {
+  let top = 0, node = element;
+  while (node && node !== ancestor) { top += node.offsetTop || 0; node = node.offsetParent; }
+  if (node !== ancestor || !ancestor.offsetHeight) return 50;
+  return Math.max(0, Math.min(100, (top + element.offsetHeight / 2) / ancestor.offsetHeight * 100));
 }
 
 function build(scene) {
@@ -245,7 +251,14 @@ function frame() {
       const phoneVisible = time >= (scene.phoneShowAt ?? 1);
       phone.classList.toggle('phone-hidden', !phoneVisible);
       phone.classList.toggle('lit', phoneVisible);
-      const focusActive = phoneVisible && phoneFocusActive(view.phoneFocus, time);
+      const chatFocusIndex = scene.type === 'chat'
+        ? view.phoneFocus.findIndex(({ start, end }) => time >= start && time < end) : -1;
+      const focusActive = phoneVisible && (scene.type === 'chat' ? chatFocusIndex >= 0 : phoneFocusActive(view.phoneFocus, time));
+      if (scene.type === 'chat' && chatFocusIndex >= 0 && view.chatFocusIndex !== chatFocusIndex) {
+        const bubble = phone.querySelectorAll('.chat-bubble')[chatFocusIndex];
+        if (bubble) phone.style.setProperty('--chat-focus-y', `${verticalCenterWithin(bubble, phone)}%`);
+        view.chatFocusIndex = chatFocusIndex;
+      } else if (chatFocusIndex < 0) view.chatFocusIndex = -1;
       phone.classList.toggle('message-focus', focusActive);
       phone.classList.toggle('typing-focus', scene.type === 'draft' && focusActive);
       phone.classList.toggle('chat-focus', scene.type === 'chat' && focusActive);

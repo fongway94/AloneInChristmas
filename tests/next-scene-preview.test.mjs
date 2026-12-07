@@ -12,5 +12,5 @@ for (const id of ['upcoming-image', 'upcoming-act', 'upcoming-title', 'upcoming-
 assert.match(controller, /const upcoming = scenes\[index \+ 1\]/, 'preview uses the scene immediately following the active scene');
 assert.match(controller, /upcoming\.background/, 'preview displays the upcoming scene background when available');
 assert.match(css, /\.upcoming-card/, 'upcoming preview has a dedicated visual card');
-assert.match(html, /chat-frame-delay4/, 'deployed operator page cache-busts updated controller and styles');
+assert.match(html, /chat-message-anchor5/, 'deployed operator page cache-busts updated controller and styles');
 console.log('Operator next-scene visual preview and cache-busting verified.');
