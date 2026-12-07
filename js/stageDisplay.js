@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=chat-message-anchor5';
-import { createAudioManager } from './createAudioManager.js?v=chat-message-anchor5';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act2-voice-range6';
+import { createAudioManager } from './createAudioManager.js?v=act2-voice-range6';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=chat-message-anchor5';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=act2-voice-range6';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
@@ -190,7 +190,7 @@ function build(scene) {
     layer.append(phone);
   }
   let readable = null;
-  if (scene.type === 'phone') {
+  if (scene.type === 'phone' && scene.id !== 'alarm-work') {
     readable = document.createElement('div'); readable.className = 'stage-readable'; readable.setAttribute('aria-hidden', 'true');
     const sender = document.createElement('div'); sender.className = 'stage-readable-sender';
     const message = document.createElement('div'); message.className = 'stage-readable-message';
