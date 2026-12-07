@@ -204,17 +204,12 @@ export class WebAudioManager {
       const fadeIn = track.pendingCrossfade ? 0 : track.fadeIn && track.transitionAt == null
         ? .35 + .65 * Math.min(1, (ctx.currentTime - (track.startedAt ?? ctx.currentTime)) / track.fadeIn) : 1;
       const fadeOut = track.fadeOut && Number.isFinite(end) ? Math.max(0, Math.min(1, (end - time) / track.fadeOut)) : 1;
-      // Each track obeys its own group slider; app-level track gains do not boost the source.
-      let volume;
-      if (track.kind === 'music') {
-        volume = Math.max(0, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.music ?? 1) * fadeIn * fadeOut);
-      } else if (track.kind === 'effects') {
-        volume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.effects ?? 1) * fadeIn * fadeOut));
-      } else if (track.kind === 'voice') {
-        volume = Math.max(0, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * (levels.voice ?? 1) * fadeIn * fadeOut);
-      } else {
-        volume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (track.volume ?? 1) * fadeIn * fadeOut));
-      }
+      // Total and group sliders only attenuate the original source; scene-specific levels arrive in levels.
+      const groupVolume = track.kind === 'music' ? (levels.music ?? 1)
+        : track.kind === 'effects' ? (levels.effects ?? 1)
+          : track.kind === 'voice' ? (levels.voice ?? 1) : 1;
+      let volume = Math.max(0, Math.min(1, masterVolume * (this.scene.audio.volume ?? 1)
+        * (track.volume ?? 1) * groupVolume * fadeIn * fadeOut));
       if (volume === 0) track.transitionAt = null;
       if (track.transitionAt != null) {
         const p = Math.min(1, (ctx.currentTime - track.transitionAt) / (track.transitionDuration ?? 1.2));
@@ -241,8 +236,8 @@ export class WebAudioManager {
       const fadeIn = fb.pendingCrossfade ? 0 : fb.fadeIn && !fb.transitionAt
         ? Math.min(1, (Date.now() - (fb.startedAt ?? Date.now())) / (fb.fadeIn * 1000)) : 1;
       const group = levels[fb.kind] ?? 1;
-      // 音效與環境音只響應 levels.effects，不響應 masterVolume（總音量），避免過度縮放
-      let targetVolume = Math.max(0, Math.min(1, (this.scene.audio.volume ?? 1) * (fb.volume ?? 1) * group * fadeIn));
+      // 后备轨与主混音使用相同的总音量、分组和逐场景滑杆。
+      let targetVolume = Math.max(0, Math.min(1, masterVolume * (this.scene.audio.volume ?? 1) * (fb.volume ?? 1) * group * fadeIn));
       if (fb.transitionAt) {
         const p = Math.min(1, (Date.now() - fb.transitionAt) / (fb.transitionDuration ?? 1200));
         targetVolume = fb.fromVolume + (targetVolume - fb.fromVolume) * p;

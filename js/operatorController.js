@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=pure-audio1';
-import { createAudioManager } from './createAudioManager.js?v=pure-audio1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=scene-audio-mix1';
+import { createAudioManager } from './createAudioManager.js?v=scene-audio-mix1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;
@@ -34,6 +34,7 @@ $('black').addEventListener('click', () => manager.toggleBlack());
 $('audio-toggle').addEventListener('click', () => manager.toggleMute());
 $('audio-volume').addEventListener('input', event => manager.setVolume(Number(event.target.value)));
 for (const group of ['music', 'effects', 'voice']) $(group + '-volume').addEventListener('input', event => manager.setGroupVolume(group, event.target.value));
+for (const group of ['music', 'voice']) $('scene-' + group + '-volume').addEventListener('input', event => manager.setSceneGroupVolume(group, event.target.value));
 // 只播放一次本机提示音，方便在手机上核对效果音量；演出音轨仍由舞台播放。
 let testSound;
 $('test-sfx').addEventListener('click', () => {
@@ -59,7 +60,7 @@ $('output-operator').addEventListener('click', () => {
   const scene = scenes[state.index], time = scene ? elapsed(state) : 0;
   const faded = scene?.fadeAt != null && time >= scene.fadeAt + scene.fadeDuration;
   localAudio.update(time, state.playing && !faded, state.black || state.muted, state.volume ?? 1,
-    { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 }, true);
+    sceneAudioLevels(state, scene), true);
 });
 let stageWindow = null;
 function setStageWindowOpen(isOpen) {
@@ -155,12 +156,26 @@ function render() {
   const faded = scene?.fadeAt != null && rawTime >= scene.fadeAt + scene.fadeDuration;
   // 音樂不應因黑屏（state.black）而中斷；只有暫停/靜音才停止音軌。
   if (localOutput) localAudio.update(rawTime, !!scene && state.playing, state.muted, state.volume ?? 1,
-    { music: state.musicVolume ?? 1, effects: state.effectsVolume ?? 1, voice: state.voiceVolume ?? 1 });
+    sceneAudioLevels(state, scene));
   if (state.muted || (state.volume ?? 1) === 0) $('output-status').textContent = '全部声音已静音，或总音量为零。';
   else if (localOutput) $('output-status').textContent = '本操作台：' + (localAudio.status?.() || '已选择；如无声音，请再次点击本操作台播放。');
   else $('output-status').textContent = remoteSound && Date.now() - remoteSound.at < 5000
     ? '舞台窗口：' + remoteSound.status : '请打开舞台窗口，并在舞台页面点击或轻触一次。';
-  $('audio-toggle').textContent = state.muted ? '全部声音：静音' : '全部声音：开启'; $('audio-volume').value = state.volume ?? 1; for (const group of ['music', 'effects', 'voice']) $(group + '-volume').value = state[group + 'Volume'] ?? 1;
+  $('audio-toggle').textContent = state.muted ? '全部声音：静音' : '全部声音：开启';
+  $('audio-volume').value = state.volume ?? 1; $('audio-volume-value').value = `${Math.round((state.volume ?? 1) * 100)}%`;
+  for (const group of ['music', 'effects', 'voice']) {
+    const value = state[group + 'Volume'] ?? 1;
+    $(group + '-volume').value = value; $(`${group}-volume-value`).value = `${Math.round(value * 100)}%`;
+  }
+  const sceneMix = scene ? state.sceneAudio?.[scene.id] || {} : {};
+  $('scene-audio-mix').hidden = !scene;
+  if (scene) {
+    $('scene-audio-heading').textContent = `${scene.act} · ${scene.title}：独立音量`;
+    for (const group of ['music', 'voice']) {
+      const value = sceneMix[group] ?? 1;
+      $(`scene-${group}-volume`).value = value; $(`scene-${group}-volume-value`).value = `${Math.round(value * 100)}%`;
+    }
+  }
   $('black').classList.toggle('active', state.black); $('black').querySelector('strong').textContent = state.black ? '解除黑场' : '黑场';
   $('previous').disabled = state.index <= 0; $('next').disabled = state.index >= scenes.length;
   $('cue-act').textContent = selected?.act || ''; $('scene-description').textContent = selected?.description || ''; $('operator-cue').textContent = selected?.cue || ''; $('audio-cue').textContent = selected?.audio?.summary || '';

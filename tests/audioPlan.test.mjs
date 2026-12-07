@@ -10,7 +10,6 @@ for (const scene of scenes) {
     if (track.kind === 'voice') {
       assert.equal(track.volume, 1, `${scene.id}: original recording plays at unity track gain`);
       assert.equal(track.playbackRate, undefined, `${scene.id}: original recording plays at native speed`);
-      assert.ok(!track.src.includes('Revised'), `${scene.id}: use the original uploaded recording, not a processed alternate`);
     }
     if (track === scene.audio.music) {
       assert.equal(track.volume, 1, `${scene.id}: source music stays at unity gain`);
@@ -22,6 +21,16 @@ for (const scene of scenes) {
     assert.ok((track.at ?? 0) < scene.duration);
   }
 }
+const revisedVoiceSources = scenes.flatMap(scene => scene.audio.effects || [])
+  .filter(track => track.kind === 'voice' && track.src.includes('Revised'))
+  .map(track => track.src).sort();
+assert.deepEqual(revisedVoiceSources, [
+  'Music/Christmas Recording 1 Revised.mp4',
+  'Music/Christmas Recording 13 Revised.mp4',
+  'Music/Christmas Recording 3 Revised.mp4',
+  'Music/Christmas Recording 5 Revised.mp4',
+  'Music/Christmas Recording 8 Revised.mp4'
+].sort(), 'keep the uploaded revised takes selected for the show');
 for (const [id, key] of [['alarm-work', 'notifications'], ['friends-whatsapp', 'messages']]) {
   const scene = scenes.find(s => s.id === id);
   assert.deepEqual(scene.audio.effects.filter(e => e.name === '手机讯息').map(e => e.at), scene[key].map(n => n.at));
