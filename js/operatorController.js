@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=prelude-phone-readability2';
-import { createAudioManager } from './createAudioManager.js?v=prelude-phone-readability2';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=prelude85-chat-focus3';
+import { createAudioManager } from './createAudioManager.js?v=prelude85-chat-focus3';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;

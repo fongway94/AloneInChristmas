@@ -20,11 +20,12 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=prelude-phone-readability2/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=prelude-phone-readability2/, 'deploy updated projector styles');
+assert.match(index, /stageDisplay\.js\?v=prelude85-chat-focus3/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=prelude85-chat-focus3/, 'deploy updated projector styles');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(styles, /\.phone\.message-focus\{transform:scale\(1\.055\)\}/, 'phone gets a restrained zoom-in while messages arrive');
-assert.match(styles, /\.phone\.typing-focus\{transform:scale\(1\.7\)\}/, 'typing zooms into the phone composition area');
+assert.match(stage, /phone\.classList\.toggle\('chat-focus', scene\.type === 'chat' && focusActive\)/, 'WhatsApp messages share the strong reading focus');
+assert.match(styles, /\.phone\.typing-focus,\.phone\.chat-focus\{transform:scale\(1\.7\)\}/, 'typing and WhatsApp messages use the large phone zoom');
 assert.match(styles, /transform-origin:50% 86%/, 'the phone zoom is centered on the typing area');
 assert.match(styles, /scene-caption,\.scene-closing \.scene-caption\{font-size:9\.2cqh!important/, 'scene wording is enlarged for projection');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'phone zoom respects reduced-motion preferences');

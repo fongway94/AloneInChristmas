@@ -9,7 +9,7 @@ export default [
       { at: 11, sender: '朋友D', message: '你呢？要不要一起来？' }
     ],
     description: 'WhatsApp 群组讯息依次出现，女孩看着手机，沉默，没有回复。',
-    cue: '等四则讯息出现，并给女孩足够时间看完后再推进。',
+    cue: '四则 WhatsApp 讯息依序出现；每则出现时手机会推近，留出阅读时间后再回到原位。等女孩看完后再推进。',
     dialogues: [
       { at: 2, speaker: '朋友A', text: 'Merry Christmas！🎄❤️' },
       { at: 5, speaker: '朋友B', text: '圣诞快乐！今晚大家出来聚一聚吧！' },

@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=prelude-phone-readability2';
-import { createAudioManager } from './createAudioManager.js?v=prelude-phone-readability2';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=prelude85-chat-focus3';
+import { createAudioManager } from './createAudioManager.js?v=prelude85-chat-focus3';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-readability-focus2';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-focus3';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
 const preview = new URLSearchParams(location.search).has('preview');
@@ -266,6 +266,7 @@ function frame() {
       const focusActive = phoneVisible && phoneFocusActive(view.phoneFocus, time);
       phone.classList.toggle('message-focus', focusActive);
       phone.classList.toggle('typing-focus', scene.type === 'draft' && focusActive);
+      phone.classList.toggle('chat-focus', scene.type === 'chat' && focusActive);
       if (scene.type === 'social') phone.classList.toggle('show-social', phoneVisible && time >= (scene.posts[0]?.at ?? 1.8));
       phone.classList.toggle('show-interface', phoneVisible && time >= 1.4);
       // 場景結束時關閉手機屏幕與訊息卡片（社交、電話等類型）
