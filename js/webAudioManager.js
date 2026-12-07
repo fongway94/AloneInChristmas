@@ -6,10 +6,24 @@ export class WebAudioManager {
   constructor(muted = false, Context = globalThis.AudioContext || globalThis.webkitAudioContext) {
     this.muted = muted;
     this.context = muted || !Context ? null : new Context();
+    this.masterGain = null; this.limiter = null;
+    if (this.context) {
+      this.masterGain = this.context.createGain();
+      if (typeof this.context.createDynamicsCompressor === 'function') {
+        this.limiter = this.context.createDynamicsCompressor();
+        this.limiter.threshold.value = -1;
+        this.limiter.knee.value = 0;
+        this.limiter.ratio.value = 20;
+        this.limiter.attack.value = .003;
+        this.limiter.release.value = .12;
+        this.masterGain.connect(this.limiter);
+        this.limiter.connect(this.context.destination);
+      } else this.masterGain.connect(this.context.destination);
+    }
     this.scene = null; this.tracks = []; this.retiring = []; this.cache = new Map();
     this.preloadedAt = new Map(); // src -> 最近預載時間戳，避免 load() 誤淘汰剛預載的下一場景資源
     this.failed = new Set(); this.lastState = { playing: false, black: true };
-    this.fallbacks = new Map(); // src -> HTML Audio 後備音軌（Web Audio 解码失败时使用）
+    this.fallbacks = new Map(); // src -> HTML Audio 后备音轨（Web Audio 解码失败时使用）
   }
   unlock() {
     // 此方法须在 click / pointerdown 事件处理器内同步调用。
@@ -32,7 +46,7 @@ export class WebAudioManager {
     const sources = [
       ...(cfg.music ? [cfg.music.src] : []),
       ...(cfg.ambience || []).map(item => item.src),
-      ...(cfg.effects || []).map(item => item.src)
+      ...(cfg.effects || []).filter(item => !item.preservePitch).map(item => item.src)
     ].filter(Boolean);
     this.preload(sources);
   }
@@ -51,7 +65,20 @@ export class WebAudioManager {
     audio.preload = 'auto';
     audio.loop = !!item.loop && !item.repeatEvery;
     if (item.playbackRate) { audio.playbackRate = item.playbackRate; audio.preservesPitch = true; }
-    return { ...item, audio, started: false, lastPlayAttempt: 0, startedAt: null, fromVolume: 0, transitionAt: null, transitionDuration: (item.crossfadeDuration ?? 1.2) * 1000 };
+    const fallback = { ...item, audio, started: false, lastPlayAttempt: 0, startedAt: null, fromVolume: 0, transitionAt: null, transitionDuration: (item.crossfadeDuration ?? 1.2) * 1000, gainNode: null };
+    if (this.context && this.masterGain && typeof this.context.createMediaElementSource === 'function') {
+      try {
+        fallback.mediaSource = this.context.createMediaElementSource(audio);
+        fallback.gainNode = this.context.createGain();
+        fallback.mediaSource.connect(fallback.gainNode);
+        fallback.gainNode.connect(this.masterGain);
+      } catch (_) { fallback.gainNode = null; }
+    }
+    return fallback;
+  }
+  disposeFallback(fallback) {
+    fallback.audio.pause(); fallback.audio.src = '';
+    try { fallback.mediaSource?.disconnect(); fallback.gainNode?.disconnect(); } catch (_) {}
   }
   load(scene) {
     const oldScene = this.scene, previous = this.tracks;
@@ -79,7 +106,7 @@ export class WebAudioManager {
       this.cache.delete(src);
     }
     // 清理不再使用的 HTML Audio 後備
-    for (const src of this.fallbacks.keys()) if (!activeSources.has(src)) { const fb = this.fallbacks.get(src); fb.audio.pause(); fb.audio.src = ''; this.fallbacks.delete(src); }
+    for (const src of this.fallbacks.keys()) if (!activeSources.has(src)) { this.disposeFallback(this.fallbacks.get(src)); this.fallbacks.delete(src); }
     const reused = new Set();
     this.tracks = entries.map(item => {
       const prior = item.continuity && oldScene?.id !== scene.id
@@ -95,7 +122,10 @@ export class WebAudioManager {
         return prior;
       }
       const track = { ...item, offset: 0, buffer: null, node: null, gain: null, cycle: -1, ended: false, lastTarget: 0, currentVolume: 0 };
-      this.getBuffer(item.src).then(buffer => { track.buffer = buffer; });
+      if (item.preservePitch) {
+        track.htmlFallback = true;
+        this.fallbacks.set(item.src, this.makeFallback(item));
+      } else this.getBuffer(item.src).then(buffer => { track.buffer = buffer; });
       return track;
     });
     for (const track of previous) {
@@ -129,8 +159,8 @@ export class WebAudioManager {
     node.buffer = track.buffer; node.loop = !!track.loop && !track.repeatEvery;
     if (track.playbackRate > 0 && node.playbackRate) node.playbackRate.value = track.playbackRate;
     node.connect(gain);
-    // Keep source music and recordings unprocessed: connect the track gain directly to output.
-    gain.connect(this.context.destination);
+    // Keep each source asset untouched; all tracks share a transparent final peak guard.
+    gain.connect(this.masterGain || this.context.destination);
     track.node = node; track.gain = gain; track.startedAt = this.context.currentTime; track.startOffset = target;
     gain.gain.setValueAtTime(0, this.context.currentTime);
     node.onended = () => { if (track.node === node) { track.node = null; track.gain = null; track.ended = true; try { node.disconnect(); gain.disconnect(); } catch (_) {} } };
@@ -211,7 +241,7 @@ export class WebAudioManager {
       const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1))
         * Math.min(1, Math.max(0, track.volume ?? 1));
       const playbackGain = Math.max(0, track.playbackGain ?? 1);
-      let volume = Math.min(16, Math.max(0, masterVolume * groupVolume * sourceLevel * playbackGain * fadeIn * fadeOut));
+      let volume = Math.min(32, Math.max(0, masterVolume * groupVolume * sourceLevel * playbackGain * fadeIn * fadeOut));
       if (volume === 0) track.transitionAt = null;
       if (track.transitionAt != null) {
         const p = Math.min(1, (ctx.currentTime - track.transitionAt) / (track.transitionDuration ?? 1.2));
@@ -219,7 +249,7 @@ export class WebAudioManager {
         if (p >= 1) track.transitionAt = null;
       }
       // Sliders may boost the unchanged source above unity; cap extreme combinations to avoid runaway gain.
-      track.currentVolume = Math.max(0, Math.min(16, volume));
+      track.currentVolume = Math.max(0, Math.min(32, volume));
       if (track.gain) track.gain.gain.setTargetAtTime(track.currentVolume, ctx.currentTime, .02);
     }
     // 驱动 HTML Audio 后备音轨
@@ -238,14 +268,18 @@ export class WebAudioManager {
       const fadeIn = fb.pendingCrossfade ? 0 : fb.fadeIn && !fb.transitionAt
         ? Math.min(1, (Date.now() - (fb.startedAt ?? Date.now())) / (fb.fadeIn * 1000)) : 1;
       const group = levels[fb.kind] ?? 1;
-      // 后备轨与主混音使用相同的总音量、分组和逐场景滑杆。
-      let targetVolume = Math.max(0, Math.min(1, masterVolume * (this.scene.audio.volume ?? 1) * (fb.volume ?? 1) * group * fadeIn));
+      // 后备轨若可连接 Web Audio，同样经过峰值保护并支持滑杆增益。
+      const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1)) * Math.min(1, Math.max(0, fb.volume ?? 1));
+      let targetVolume = Math.min(32, Math.max(0, masterVolume * sourceLevel * (fb.playbackGain ?? 1) * group * fadeIn));
       if (fb.transitionAt) {
         const p = Math.min(1, (Date.now() - fb.transitionAt) / (fb.transitionDuration ?? 1200));
         targetVolume = fb.fromVolume + (targetVolume - fb.fromVolume) * p;
         if (p >= 1) fb.transitionAt = null;
       }
-      a.volume = Math.max(0, Math.min(1, targetVolume));
+      if (fb.gainNode) {
+        a.volume = 1;
+        fb.gainNode.gain.setTargetAtTime(Math.min(32, targetVolume), ctx.currentTime, .02);
+      } else a.volume = Math.max(0, Math.min(1, targetVolume));
       if (a.paused && (!fb.lastPlayAttempt || Date.now() - fb.lastPlayAttempt >= 1000)) {
         fb.lastPlayAttempt = Date.now(); fb.startedAt = fb.lastPlayAttempt;
         try { a.play()?.catch(() => {}); } catch (_) {}
@@ -270,7 +304,7 @@ export class WebAudioManager {
   stop() {
     for (const track of this.tracks) this.stopTrack(track);
     for (const item of this.retiring) this.stopTrack(item.track);
-    for (const fb of this.fallbacks.values()) { fb.audio.pause(); fb.audio.src = ''; }
+    for (const fb of this.fallbacks.values()) this.disposeFallback(fb);
     this.tracks = []; this.retiring = []; this.fallbacks.clear();
   }
 }

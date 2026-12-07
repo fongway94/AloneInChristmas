@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=volume-headroom-v1';
-import { createAudioManager } from './createAudioManager.js?v=volume-headroom-v1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=final-caption-safe-voice1';
+import { createAudioManager } from './createAudioManager.js?v=final-caption-safe-voice1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-readability-zoom1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
@@ -13,7 +13,7 @@ function sceneAudioSources(scene) {
   return [
     ...(cfg.music ? [cfg.music.src] : []),
     ...(cfg.ambience || []).map(item => item.src),
-    ...(cfg.effects || []).map(item => item.src)
+    ...(cfg.effects || []).filter(item => !item.preservePitch).map(item => item.src)
   ].filter(Boolean);
 }
 function sceneImageSources(scene) {
@@ -22,7 +22,7 @@ function sceneImageSources(scene) {
 }
 // 短音效及人声体积小，可全部提前解码；长音乐/环境音只预载前两幕，其余在空闲时分批预载，避免一次解码太多占用手机内存
 if (!preview) {
-  const shortSources = scenes.flatMap(scene => scene.audio?.effects || []).map(track => track.src).filter(Boolean);
+  const shortSources = scenes.flatMap(scene => scene.audio?.effects || []).filter(track => !track.preservePitch).map(track => track.src).filter(Boolean);
   if (audio.preload) audio.preload(shortSources);
   else for (const src of new Set(shortSources)) fetch(src, { cache: 'force-cache' }).then(r => r.arrayBuffer()).catch(() => {});
   const longSources = [...new Set(scenes.slice(0, 2).flatMap(sceneAudioSources))];

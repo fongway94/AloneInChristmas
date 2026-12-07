@@ -22,6 +22,11 @@ originalVoice.load({id:'recording',audio:{volume:1,effects:[{src:'recording.mp4'
 originalVoice.update(0,true,false);
 assert.equal(originalVoice.tracks[0].audio.volume,1,'original recording plays at unity gain without an extra trim');
 originalVoice.stop();
+const slowNarration = new AudioManager();
+slowNarration.load({id:'slow-ending-caption',audio:{effects:[{src:'ending-caption.mp3',at:0,playbackRate:.85,preservePitch:true,kind:'voice'}]}});
+assert.equal(slowNarration.tracks[0].audio.playbackRate,.85);
+assert.equal(slowNarration.tracks[0].audio.preservesPitch,true,'HTML Audio fallback preserves the generated voice pitch while slowing');
+slowNarration.stop();
 const layeredMix = new AudioManager();
 layeredMix.load({id:'layered-mix',audio:{volume:1,music:{src:'song.mp3',volume:.8},effects:[{src:'voice.mp3',volume:1,kind:'voice'},{src:'effect.wav',volume:.6,kind:'effects'}]}});
 layeredMix.update(0,true,false,.5,{music:.4,voice:.2,effects:.3});
