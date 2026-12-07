@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { scenes } from '../scenes/index.js';
-for (const name of ['message', 'alarm', 'phone-ring', 'firework']) {
+
+const soundEffects = ['message', 'alarm', 'phone-ring', 'firework'];
+for (const name of soundEffects) {
   const b = readFileSync(`assets/audio/sfx/${name}-v2.wav`);
   assert.equal(b.toString('ascii', 0, 4), 'RIFF'); assert.equal(b.toString('ascii', 8, 12), 'WAVE');
   const fmt = b.indexOf('fmt '), data = b.indexOf('data');
@@ -12,9 +14,20 @@ for (const name of ['message', 'alarm', 'phone-ring', 'firework']) {
   for (let i = data + 8; i < data + 8 + length; i += 2) { const v = b.readInt16LE(i) / 32768; peak = Math.max(peak, Math.abs(v)); sum += v * v; }
   assert.ok(peak < .96, `${name}: 峰值不得削波`); assert.ok(Math.sqrt(sum / (length / 2)) > .025, `${name}: 声音过弱`);
 }
-for (const id of ['alarm-work', 'friends-whatsapp']) {
-  const scene = scenes.find(s => s.id === id);
-  assert.ok(scene.audio.effects.filter(e => e.name === '手机讯息').every(e => e.volume >= .7));
-}
-assert.ok(scenes.find(s => s.id === 'window-fireworks').audio.effects.every(e => e.volume >= .5));
-console.log('手机兼容的 16 位音效、无削波、可听电平与场景音效增益测试通过。');
+const activeSfx = new Set(scenes.flatMap(scene => scene.audio.effects || [])
+  .map(track => track.src).filter(src => src.includes('/sfx/')));
+assert.deepEqual([...activeSfx].sort(), soundEffects.map(name => `assets/audio/sfx/${name}-v2.wav`).sort(),
+  'all four local SFX assets must be referenced by at least one active scene');
+const effectTracks = id => scenes.find(scene => scene.id === id).audio.effects;
+const alarmTracks = effectTracks('alarm-work');
+assert.equal(alarmTracks.filter(track => track.name === '闹钟').length, 1, 'the alarm has one active cue');
+assert.equal(alarmTracks.filter(track => track.name === '手机讯息').length, 5, 'every work message has a beep cue');
+assert.ok(alarmTracks.filter(track => track.name === '手机讯息').every(track => track.volume >= .7));
+const chatTracks = effectTracks('friends-whatsapp').filter(track => track.name === '手机讯息');
+assert.equal(chatTracks.length, 4, 'each WhatsApp message has a beep cue');
+assert.ok(chatTracks.every(track => track.volume >= .7));
+assert.equal(effectTracks('family-call').find(track => track.name === '电话铃声')?.at, 5, 'the family call ring is scheduled');
+const fireworks = effectTracks('window-fireworks').filter(track => track.name === '烟花');
+assert.deepEqual(fireworks.map(track => track.at), [0, 1.8, 4.9]);
+assert.ok(fireworks.every(track => track.repeatEvery === 11 && track.volume >= .5), 'window fireworks repeat on the cue schedule');
+console.log('讯息、闹钟、来电及烟花音效文件与所有主动触发点均已验证。');

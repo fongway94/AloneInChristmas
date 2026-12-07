@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { scenes } from '../scenes/index.js';
 for (const scene of scenes) {
   if (scene.id === 'opening-narration') assert.equal(scene.audio?.music, null);
@@ -12,9 +12,12 @@ for (const scene of scenes) {
       if (scene.id === 'ending' && track.src === 'assets/audio/ending-caption-narration.mp3') {
         assert.equal(track.playbackRate, .85, 'generated finale narration reads slower');
         assert.equal(track.preservePitch, true, 'generated finale narration keeps its pitch');
-      } else if (scene.id === 'opening-narration' && track.src.startsWith('assets/audio/opening-narration-')) {
-        assert.equal(track.playbackRate, .85, 'the prelude recordings play at 85% speed');
-        assert.equal(track.preservePitch, true, 'the slower prelude recordings keep their pitch');
+      } else if (scene.id === 'opening-narration' && track.src.endsWith('opening-narration-part1.mp3')) {
+        assert.equal(track.playbackRate, .95, 'the first prelude recording plays at 95% speed');
+        assert.equal(track.preservePitch, true, 'the slower prelude recording keeps its pitch');
+      } else if (scene.id === 'opening-narration' && track.src.endsWith('opening-narration-part2.mp3')) {
+        assert.equal(track.playbackRate, .85, 'the final prelude question matches the finale at 85% speed');
+        assert.equal(track.preservePitch, true, 'the slower final question keeps its pitch');
       } else assert.equal(track.playbackRate, undefined, `${scene.id}: uploaded recordings retain native speed`);
     }
     if (track === scene.audio.music) {
@@ -26,6 +29,10 @@ for (const scene of scenes) {
     assert.ok((track.volume ?? 1) >= 0 && (track.volume ?? 1) <= maxTrackVolume);
     assert.ok((track.at ?? 0) < scene.duration);
   }
+}
+const audioPlanSource = readFileSync(new URL('../scenes/audioPlan.js', import.meta.url), 'utf8');
+for (const [, id] of audioPlanSource.matchAll(/scene\.id === '([^']+)'/g)) {
+  assert.ok(scenes.some(scene => scene.id === id), `sound cue references missing scene id: ${id}`);
 }
 const revisedVoiceSources = scenes.flatMap(scene => scene.audio.effects || [])
   .filter(track => track.kind === 'voice' && track.src.includes('Revised'))

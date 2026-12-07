@@ -164,7 +164,7 @@ export class WebAudioManager {
     track.node = node; track.gain = gain; track.startedAt = this.context.currentTime; track.startOffset = target;
     gain.gain.setValueAtTime(0, this.context.currentTime);
     node.onended = () => { if (track.node === node) { track.node = null; track.gain = null; track.ended = true; try { node.disconnect(); gain.disconnect(); } catch (_) {} } };
-    try { node.start(0, target); } catch (_) { this.stopTrack(track); }
+    try { node.start(0, target); track.hasStarted = true; } catch (_) { this.stopTrack(track); }
   }
   update(time, playing, black, masterVolume = 1, levels = {}) {
     this.lastState = { playing, black, masterVolume, levels };
@@ -217,6 +217,11 @@ export class WebAudioManager {
       }
       track.lastTarget = target;
       if (!track.buffer) continue; // 仍在载入，或已切后备
+      if (track.src.includes('/sfx/') && !track.hasStarted && target > 0 && target < track.buffer.duration) {
+        // If a short SFX finishes decoding just after its cue, play it from the start
+        // instead of seeking into its tail; stale effects beyond their duration stay skipped.
+        target = 0;
+      }
       if (track.loop && !track.repeatEvery) target %= track.buffer.duration;
       else if (target >= track.buffer.duration) { this.stopTrack(track); continue; }
       if (ctx.state !== 'running') { this.stopTrack(track); continue; }

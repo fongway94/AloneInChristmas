@@ -84,6 +84,10 @@ export class AudioManager {
         target %= track.repeatEvery;
         if (cycle !== track.cycle) { track.cycle = cycle; track.started = false; }
       }
+      if (track.src.includes('/sfx/') && !track.started && target > 0 && Number.isFinite(a.duration) && target < a.duration) {
+        // A short effect that becomes ready just after its cue should play its attack, not a silent tail.
+        target = 0;
+      }
       if (Number.isFinite(a.duration) && a.duration > 0) {
         if (track.loop && !track.repeatEvery) target %= a.duration;
         else if (target >= a.duration) { if (!a.paused) a.pause(); continue; }

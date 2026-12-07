@@ -1,7 +1,8 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=prelude85-chat-focus3';
-import { createAudioManager } from './createAudioManager.js?v=prelude85-chat-focus3';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=audio-effects-routing2';
+import { createAudioManager } from './createAudioManager.js?v=audio-effects-routing2';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive } from './phoneTimeline.js?v=phone-focus3';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=phone-effects5';
+import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
 const preview = new URLSearchParams(location.search).has('preview');
@@ -57,25 +58,6 @@ else setTimeout(warmImages, 3000);
 const root = document.querySelector('#stage');
 let currentIndex = null, currentRun = null, view = null, state;
 
-// 打字声：iPhone 風格正弦波輕微點擊音；音量響應「音效与环境音量」滑塊
-let typingCtx = null;
-function playTypingClick() {
-  if (!typingCtx) typingCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (typingCtx.state === 'suspended') typingCtx.resume().catch(() => {});
-  const osc = typingCtx.createOscillator();
-  const gain = typingCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(1100, typingCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(900, typingCtx.currentTime + 0.04);
-  const effectsVolume = state
-    ? (state.muted || state.audioOutput === 'operator' ? 0 : (state.effectsVolume ?? 1) * (state.volume ?? 1))
-    : 1;
-  gain.gain.setValueAtTime(0.12 * effectsVolume, typingCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, typingCtx.currentTime + 0.05);
-  osc.connect(gain).connect(typingCtx.destination);
-  osc.start();
-  osc.stop(typingCtx.currentTime + 0.05);
-}
 let lastDraftLen = 0;
 // 所有图标均为本地线条图形，界面是演出模拟，不连接任何社交平台。
 const socialIcons = {
@@ -202,7 +184,7 @@ function build(scene) {
     layer.append(phone);
   }
   let readable = null;
-  if (['phone', 'chat'].includes(scene.type)) {
+  if (scene.type === 'phone') {
     readable = document.createElement('div'); readable.className = 'stage-readable'; readable.setAttribute('aria-hidden', 'true');
     const sender = document.createElement('div'); sender.className = 'stage-readable-sender';
     const message = document.createElement('div'); message.className = 'stage-readable-message';
@@ -277,10 +259,11 @@ function frame() {
       }
       if (scene.type === 'chat') phone.querySelectorAll('.chat-bubble').forEach((bubble, i) => bubble.classList.toggle('visible', time >= scene.messages[i].at));
       if (scene.type === 'draft') {
-        const chars = Array.from(scene.draft), typed = Math.min(chars.length, Math.max(0, Math.floor((time - 2) * 4)));
-        // 刪除速度比輸入更快（每秒 8 個字），聲音跟隨每個字符變化
-        const deleted = Math.max(0, Math.floor((time - 8) * 8)); const newLen = Math.max(0, typed - deleted);
-        if (newLen !== lastDraftLen) { playTypingClick(); lastDraftLen = newLen; }
+        const chars = Array.from(scene.draft), newLen = draftTextLength(scene, time);
+        // Typing clicks share the selected output bus and effects slider with the other SFX.
+        const typingVolume = state.muted || state.audioOutput !== 'stage' ? 0
+          : (state.volume ?? 1) * (scene.audio.volume ?? 1) * sceneAudioLevels(state, scene).effects;
+        if (newLen !== lastDraftLen) { playTypingClick(audio, typingVolume); lastDraftLen = newLen; }
         phone.querySelector('.draft-text').textContent = chars.slice(0, newLen).join('');
       }
       cards.forEach((card, i) => {
@@ -291,9 +274,6 @@ function frame() {
         let senderText = '', messageText = '', showReadable = false;
         if (scene.type === 'phone' && count) {
           const latest = notes[count - 1]; senderText = latest.sender; messageText = latest.message; showReadable = phoneVisible;
-        } else if (scene.type === 'chat') {
-          const messages = scene.messages || [], current = messages.filter(item => time >= item.at).at(-1);
-          if (current) { senderText = current.sender; messageText = current.message; showReadable = phoneVisible; }
         }
         readable.classList.toggle('visible', showReadable);
         readable.querySelector('.stage-readable-sender').textContent = senderText;

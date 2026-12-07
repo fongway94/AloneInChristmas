@@ -12,14 +12,14 @@ export default [
     background: '',
     caption: narration,
     captionAt: 0,
-    description: '正式第一幕前，舞台保持全黑并显示旁白文字；文字出现三秒后才开始播放沿用的普通话女声。两段旁白均以约85%速度播放并保持原有音高；第二段在第一段结束并停顿一秒后开始。',
-    cue: '黑屏显示完整旁白三秒，再播放现有的普通话录音；两段现有录音均以约85%速度播放并保持原有音高，音源文件不改动。opening-narration-part1.mp3结束后留一秒空白，再播放opening-narration-part2.mp3；第二段已按测得的电平差提高播放增益，与第一段接近。最后一句读完后停留片刻，再推进第一幕。',
+    description: '正式第一幕前，舞台保持全黑并显示旁白文字；文字出现三秒后才开始播放沿用的普通话女声。第一段旁白以约95%速度、最后一句以85%速度播放，均保持原有音高；第二段在第一段结束并停顿一秒后开始。',
+    cue: '黑屏显示完整旁白三秒，再播放现有的普通话录音；第一段现有录音以约95%速度、最后一句以85%速度播放，均保持原有音高；音源文件不改动。opening-narration-part1.mp3结束后留一秒空白，再播放opening-narration-part2.mp3；第二段已按测得的电平差提高播放增益，与第一段接近。最后一句读完后停留片刻，再推进第一幕。',
     audio: {
       volume: 1,
       effects: [
-        { src: 'assets/audio/opening-narration-part1.mp3', at: 3, volume: 1, playbackRate: .85, preservePitch: true, kind: 'voice' },
+        { src: 'assets/audio/opening-narration-part1.mp3', at: 3, volume: 1, playbackRate: .95, preservePitch: true, kind: 'voice' },
         // The generated final question measures about 14.6 dB quieter by RMS than part 1; playback-only gain matches their loudness without rewriting the asset.
-        { src: 'assets/audio/opening-narration-part2.mp3', at: 21.548139, volume: 1, playbackGain: 5.4, playbackRate: .85, preservePitch: true, kind: 'voice' }
+        { src: 'assets/audio/opening-narration-part2.mp3', at: 19.700966, volume: 1, playbackGain: 5.4, playbackRate: .85, preservePitch: true, kind: 'voice' }
       ]
     }
   }

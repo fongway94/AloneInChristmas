@@ -53,6 +53,23 @@ audio.stop(); assert.equal(audio.tracks.length,0);
 const delayed = new WebAudioManager(false, FakeContext); delayed.load(scene('a')); const first=delayed.tracks[0]; delayed.load(scene('b')); await flush();
 assert.equal(delayed.tracks[0],first); assert.ok(delayed.tracks[0].buffer); delayed.unlock(); delayed.update(1,true,false); assert.ok(delayed.tracks[0].node);
 delayed.stop();
+// A short sound effect that finishes decoding just after its cue should still play from its start.
+const fetchBeforeLateEffect = globalThis.fetch;
+let releaseLateEffect;
+globalThis.fetch = async () => {
+  await new Promise(resolve => { releaseLateEffect = resolve; });
+  return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};
+};
+const lateEffect = new WebAudioManager(false, FakeContext);
+lateEffect.load({id:'late-effect',audio:{effects:[{src:'assets/audio/sfx/late-beep.wav',at:2,volume:1,kind:'effects'}]}});
+lateEffect.unlock(); lateEffect.update(2.1,true,false);
+assert.equal(lateEffect.tracks[0].node,null,'the cue waits while its buffer is loading');
+releaseLateEffect(); await new Promise(resolve => setTimeout(resolve,0)); await flush();
+assert.ok(lateEffect.tracks[0].buffer,'the effect buffer resolves');
+lateEffect.update(2.35,true,false);
+assert.ok(lateEffect.tracks[0].node,'the effect still starts after decode completes');
+assert.equal(lateEffect.tracks[0].node.offset,0,'the short effect plays from its attack rather than seeking into the tail');
+lateEffect.stop(); globalThis.fetch = fetchBeforeLateEffect;
 // If the next theme is still downloading, keep the outgoing theme audible until
 // the replacement has actually started, then begin the configured crossfade.
 const fetchBeforeBridge = globalThis.fetch;
