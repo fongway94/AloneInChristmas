@@ -9,7 +9,7 @@ export default [
   { ...base, id: 'get-ready-to-go', type: 'room', title: '决定出去走走', subtitle: '穿上外套与围巾', duration: 12, background: 'assets/images/christmas-window.png',
     description: '女孩起身，穿上外套、围上围巾，决定独自出去。',
     cue: '等服装与走位准备好，再切换到街头。',
-    caption: '我还是……出去走走吧',
+    caption: '唉。。。我出去透透气吧',
     captionAt: 6,
     audio: { music: null, volume: 1, effects: [{ src: 'Music/5th scene Recording.mp4', at: 8, volume: 1, kind: 'voice' }] },
     dialogues: [
