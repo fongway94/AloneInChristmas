@@ -4,7 +4,16 @@ export function notificationClock(baseClock, notifications, time) {
   return received.at(-1)?.receivedAt || baseClock;
 }
 
-// 通知与聊天消息按共享时间轴推近；草稿则从输入开始一直放大到删除完成。
+// 通知与聊天消息按共享时间轴推近；草稿先停顿三秒，再同步开始放大与输入。
+const draftStart = 3;
+const draftDeleteAt = 9;
+
+export function draftTiming(scene) {
+  const length = Array.from(scene?.draft || '').length;
+  const end = draftDeleteAt + length / 8 + .4;
+  return { start: draftStart, deleteAt: draftDeleteAt, end: Math.min(scene?.duration ?? end, end) };
+}
+
 export function phoneFocusIntervals(scene) {
   if (!scene) return [];
   const events = scene.type === 'phone' ? (scene.notifications || []).map(item => item.at)
@@ -14,8 +23,8 @@ export function phoneFocusIntervals(scene) {
   const focusDuration = scene.type === 'chat' ? 2.4 : 1.35;
   const intervals = events.map(start => ({ start, end: start + focusDuration }));
   if (scene.type === 'draft') {
-    const deletionEnd = 8 + Array.from(scene.draft || '').length / 8 + .4;
-    intervals.push({ start: 2, end: Math.min(scene.duration ?? deletionEnd, deletionEnd) });
+    const { start, end } = draftTiming(scene);
+    intervals.push({ start, end });
   }
   return intervals;
 }
@@ -28,8 +37,9 @@ export function phoneFocusActive(intervals, time) {
 export function draftTextLength(scene, time) {
   if (scene?.type !== 'draft') return 0;
   const length = Array.from(scene.draft || '').length;
-  const typed = Math.min(length, Math.max(0, Math.floor((time - 2) * 4)));
-  const deleted = Math.max(0, Math.floor((time - 8) * 8));
+  const { start, deleteAt } = draftTiming(scene);
+  const typed = Math.min(length, Math.max(0, Math.floor((time - start) * 4)));
+  const deleted = Math.max(0, Math.floor((time - deleteAt) * 8));
   return Math.max(0, typed - deleted);
 }
 

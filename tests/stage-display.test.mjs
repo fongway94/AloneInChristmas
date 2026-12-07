@@ -21,8 +21,8 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=bigger-scene-words3/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=bigger-scene-words3/, 'deploy updated projector styles');
+assert.match(index, /stageDisplay\.js\?v=chat-frame-delay4/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=chat-frame-delay4/, 'deploy updated projector styles');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
@@ -31,6 +31,7 @@ assert.match(styles, /\.phone\.message-focus\{transform:scale\(1\.055\)\}/, 'pho
 assert.match(stage, /phone\.classList\.toggle\('chat-focus', scene\.type === 'chat' && focusActive\)/, 'WhatsApp messages share the strong reading focus');
 assert.match(styles, /\.phone\.typing-focus,\.phone\.chat-focus\{transform:scale\(2\.15\)\}/, 'typing and WhatsApp messages use the much larger phone zoom');
 assert.match(styles, /transform-origin:50% 86%/, 'the phone zoom is centered on the typing area');
+assert.match(styles, /\.phone\.chat-focus\{transform-origin:50% 60%\}/, 'WhatsApp zoom is centered lower to keep the final message visible');
 assert.match(styles, /scene-caption,\.scene-closing \.scene-caption\{font-size:10\.2cqh!important/, 'all scene wording is enlarged further for projection');
 assert.match(styles, /scene-opening \.scene-caption\{font-size:7\.8cqh!important/, 'opening-scene wording is also enlarged');
 assert.match(styles, /\.d-text\{font-size:5cqh!important/, 'scene dialogue is enlarged for projection');
