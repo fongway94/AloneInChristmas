@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=audio-effects-routing2';
-import { createAudioManager } from './createAudioManager.js?v=audio-effects-routing2';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN } from './sceneManager.js?v=bigger-scene-words3';
+import { createAudioManager } from './createAudioManager.js?v=bigger-scene-words3';
 import { draftTextLength } from './phoneTimeline.js?v=phone-effects5';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 const manager = new SceneManager();
