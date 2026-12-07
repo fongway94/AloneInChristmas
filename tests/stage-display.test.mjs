@@ -21,8 +21,8 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=act2-voice-range6/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=act2-voice-range6/, 'deploy updated projector styles');
+assert.match(index, /stageDisplay\.js\?v=voice-range400-7/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=voice-range400-7/, 'deploy updated projector styles');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
@@ -39,9 +39,9 @@ assert.match(styles, /scene-opening \.scene-caption\{font-size:7\.8cqh!important
 assert.match(styles, /\.d-text\{font-size:5cqh!important/, 'scene dialogue is enlarged for projection');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'phone zoom respects reduced-motion preferences');
 assert.match(operatorHtml, /id="scene-music-volume"[^>]*max="100" step="10" value="40"/, 'scene music starts at the unity-output baseline with 10-point controls');
-assert.match(operatorHtml, /id="scene-voice-volume"[^>]*max="200" step="10" value="40"/, 'per-scene voice slider extends to 200% while preserving its 40% unity baseline');
+assert.match(operatorHtml, /id="scene-voice-volume"[^>]*max="400" step="10" value="40"/, 'per-scene voice slider extends to 400% while preserving its 40% unity baseline');
 assert.match(operatorHtml, /40% 保持目前原有播放电平/, 'the console explains that 40% preserves current loudness');
-assert.match(operatorHtml, /本幕预录人声最高可调至200%（基准的10倍）/, 'per-scene voice slider advertises expanded headroom');
+assert.match(operatorHtml, /本幕预录人声最高可调至400%（基准的20倍）/, 'per-scene voice slider advertises expanded headroom');
 assert.match(operatorHtml, /轻量峰值保护只在接近爆音时介入/, 'the control panel explains peak protection');
 assert.match(operator, /setSceneGroupVolume\(group, event\.target\.value\)/, 'scene settings are saved via the shared show state');
 assert.match(operator, /sceneAudioLevels\(state, scene\)/, 'operator output applies the stored per-scene mix');
