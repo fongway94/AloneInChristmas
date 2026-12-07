@@ -1,6 +1,6 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=act2-voice-range6';
-import { createAudioManager } from './createAudioManager.js?v=act2-voice-range6';
-import { draftTextLength } from './phoneTimeline.js?v=act2-voice-range6';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=voice-range400-7';
+import { createAudioManager } from './createAudioManager.js?v=voice-range400-7';
+import { draftTextLength } from './phoneTimeline.js?v=voice-range400-7';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();

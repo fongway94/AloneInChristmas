@@ -1,12 +1,12 @@
-import { scenes } from '../scenes/index.js?v=act2-voice-range6';
+import { scenes } from '../scenes/index.js?v=voice-range400-7';
 export { scenes };
 const KEY = 'alone-in-christmas-state-v6';
 const CHANNEL = 'alone-in-christmas-v6';
 const initial = () => ({ index: -1, elapsed: 0, playing: false, black: false, muted: false, volume: 1, musicVolume: 1, effectsVolume: 1, voiceVolume: 1, sceneAudio: {}, audioOutput: 'stage', updatedAt: Date.now(), revision: 0 });
 export const UNITY_SLIDER_PERCENT = 40;
 export const MAX_SLIDER_GAIN = 2.5;
-export const MAX_SCENE_VOICE_PERCENT = 200;
-export const MAX_SCENE_VOICE_GAIN = 10;
+export const MAX_SCENE_VOICE_PERCENT = 400;
+export const MAX_SCENE_VOICE_GAIN = 20;
 const clamp = (value, min, max, fallback = 1) => Math.max(min, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : fallback));
 export function sliderPercentToGain(value, maxGain = MAX_SLIDER_GAIN, maxPercent = 100) {
   const percent = clamp(value, 0, maxPercent);
