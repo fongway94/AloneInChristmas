@@ -1,5 +1,5 @@
-import { SceneManager, scenes, elapsed } from './sceneManager.js?v=pure-audio1';
-import { createAudioManager } from './createAudioManager.js?v=pure-audio1';
+import { SceneManager, scenes, elapsed } from './sceneManager.js?v=ending-caption-ai1';
+import { createAudioManager } from './createAudioManager.js?v=ending-caption-ai1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();
 let localIndex = null, localRun = null, localSelected = false, remoteSound = null;

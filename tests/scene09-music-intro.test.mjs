@@ -28,6 +28,11 @@ assert.equal(ending.audio.music.src, scene.audio.music.src, 'the hope theme cont
 assert.equal(ending.audio.music.continuity, scene.audio.music.continuity, 'the track remains continuous from friends arriving into the captions');
 assert.equal(ending.audio.music.end, undefined, 'the captions do not stop the music');
 assert.equal(ending.audio.music.fadeOut, undefined, 'the captions do not start the fade-out');
+const generatedCaptionVoice = ending.audio.effects.find(track => track.src === 'assets/audio/ending-caption-narration.mp3');
+assert.ok(generatedCaptionVoice, 'the ending captions have a generated Mandarin voiceover');
+assert.equal(generatedCaptionVoice.at, 2, 'the voiceover starts after the caption appears');
+assert.equal(generatedCaptionVoice.volume, 1, 'the generated recording uses unity gain');
+assert.ok(existsSync(generatedCaptionVoice.src), 'the generated voice asset is bundled');
 assert.ok(blackout, 'a dedicated pure-black scene follows the final caption');
 assert.equal(blackout.type, 'blackout');
 assert.equal(blackout.background, '');

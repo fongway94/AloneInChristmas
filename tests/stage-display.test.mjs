@@ -18,6 +18,6 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=pure-audio1/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=pure-audio1/, 'deploy updated large-text styles');
+assert.match(index, /stageDisplay\.js\?v=ending-caption-ai1/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=ending-caption-ai1/, 'deploy updated large-text styles');
 console.log('Stage navigation, projector typography, readable phone text, and cache-busting verified.');

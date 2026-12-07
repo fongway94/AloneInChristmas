@@ -22,8 +22,9 @@ export default [
       { at: 13, speaker: '👥 众人', text: 'Merry Christmas！耶稣爱你！', note: '回头向观众，谢幕 ⭐' }
     ] },
   { ...base, id: 'ending', type: 'closing', title: '结尾字幕', subtitle: '因为耶稣爱你', duration: 12, background: 'assets/images/ending-embrace-no-face.png', motion: { preset: 'embrace', intensity: .8 }, warmth: .12, caption: '这个圣诞节，也许你的世界仍有黑暗……\n\n但有一道光，从未离开。\n\n✨ 因为耶稣爱你。', captionAt: 1,
-    description: '柔和光芒中的人物张开双臂，最后一句字幕保持。',
-    cue: '盼望主题音乐持续播放，不淡出、不停止；众人向观众微笑。停留至少8秒后，手动推进至黑场。' },
+    audio: { music: null, volume: 1, effects: [{ src: 'assets/audio/ending-caption-narration.mp3', at: 2, volume: 1, kind: 'voice' }] },
+    description: '柔和光芒中的人物张开双臂，字幕出现后由生成的普通话女声朗读同一段结尾文字。',
+    cue: '盼望主题音乐持续播放；字幕于1秒出现，生成的普通话女声于2秒开始朗读字幕。音乐不淡出、不停止；停留至少8秒后，手动推进至黑场。' },
   { ...base, id: 'ending-blackout', type: 'blackout', title: '谢幕黑场', subtitle: '音乐渐弱', duration: 8, background: '', motion: { preset: 'none', intensity: 0 },
     description: '最后字幕后进入全黑画面；盼望主题音乐在黑场中平滑淡出。',
     cue: '此画面保持纯黑，盼望主题音乐在8秒内淡出。音乐结束后再手动推进，结束演出。' }
