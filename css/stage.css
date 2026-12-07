@@ -85,3 +85,15 @@
 .phone{transform:scale(1);transform-origin:50% 48%;transition:transform .65s cubic-bezier(.2,.75,.25,1),filter 2s,opacity 1.5s ease}
 .phone.message-focus{transform:scale(1.055)}
 @media(prefers-reduced-motion:reduce){.phone{transition:filter 2s,opacity 1.5s ease}.phone.message-focus{transform:none}}
+
+/* 老年观众优先：字幕、台词和消息正文进一步放大，同时保持完整显示。 */
+.scene-caption,.scene-closing .scene-caption{font-size:9.2cqh!important;line-height:1.28!important;max-width:94%!important}
+.scene-caption.short,.scene-closing .scene-caption.short{font-size:11.5cqh!important}
+.scene-opening .scene-caption{font-size:7.2cqh!important;line-height:1.38!important;max-width:94%!important}
+.d-text{font-size:4.2cqh!important;line-height:1.35!important}
+.d-speaker{font-size:3.1cqh!important}
+/* 输入时镜头直接推近手机输入栏；停止打字后由共享时间轴平滑还原。 */
+.phone{transform-origin:50% 86%}
+.phone.typing-focus{transform:scale(1.7)}
+.draft-input{font-size:3.5cqh!important;line-height:1.35!important}
+@media(prefers-reduced-motion:reduce){.phone.typing-focus{transform:none}}

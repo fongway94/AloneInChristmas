@@ -22,7 +22,12 @@ assert.equal(phoneFocusActive(workFocus, 10.86), false, 'the phone eases back ou
 const chat = scenes.find(scene => scene.id === 'friends-whatsapp');
 assert.equal(phoneFocusIntervals(chat).length, chat.messages.length, 'each group message triggers a short push-in');
 const draft = scenes.find(scene => scene.id === 'unsent-draft');
-assert.equal(phoneFocusActive(phoneFocusIntervals(draft), 3), true, 'typing receives a longer reading focus');
-assert.equal(phoneFocusActive(phoneFocusIntervals(draft), 8), true, 'the deletion beat gets a separate push-in');
+const typingFocus = phoneFocusIntervals(draft);
+assert.equal(typingFocus.length, 1, 'the typing message gets a single zoom interval with no extra text panel');
+assert.equal(typingFocus[0].start, 2);
+assert.equal(phoneFocusActive(typingFocus, 3), true, 'typing receives a strong close-up');
+assert.equal(phoneFocusActive(typingFocus, typingFocus[0].end - .01), true, 'the close-up stays active until typing finishes');
+assert.equal(phoneFocusActive(typingFocus, typingFocus[0].end), false, 'the phone zooms back out as soon as typing finishes');
+assert.equal(phoneFocusActive(typingFocus, 8), false, 'the deletion beat does not leave the phone zoomed in');
 assert.equal(phoneFocusIntervals(scenes.find(scene => scene.id === 'family-call')).length, 1, 'incoming call has a brief focus cue');
 console.log('手机讯息轻柔推近／拉远与时间轴测试通过。');

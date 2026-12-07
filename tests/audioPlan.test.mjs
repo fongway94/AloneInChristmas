@@ -12,6 +12,9 @@ for (const scene of scenes) {
       if (scene.id === 'ending' && track.src === 'assets/audio/ending-caption-narration.mp3') {
         assert.equal(track.playbackRate, .85, 'generated finale narration reads slower');
         assert.equal(track.preservePitch, true, 'generated finale narration keeps its pitch');
+      } else if (scene.id === 'opening-narration' && track.src.startsWith('assets/audio/opening-narration-')) {
+        assert.equal(track.playbackRate, .75, 'the prelude recordings play at 75% speed');
+        assert.equal(track.preservePitch, true, 'the slower prelude recordings keep their pitch');
       } else assert.equal(track.playbackRate, undefined, `${scene.id}: uploaded recordings retain native speed`);
     }
     if (track === scene.audio.music) {

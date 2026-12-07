@@ -14,7 +14,7 @@ export function phoneFocusIntervals(scene) {
   const intervals = events.map(start => ({ start, end: start + 1.35 }));
   if (scene.type === 'draft') {
     const typingEnd = Math.min(7.6, 2 + Array.from(scene.draft || '').length / 4 + .55);
-    intervals.push({ start: 2, end: typingEnd }, { start: 8, end: 9.35 });
+    intervals.push({ start: 2, end: typingEnd });
   }
   return intervals;
 }
