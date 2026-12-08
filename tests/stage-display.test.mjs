@@ -21,8 +21,8 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=prelude-phone-smooth1/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=prelude-phone-smooth1/, 'deploy updated projector styles');
+assert.match(index, /stageDisplay\.js\?v=scene2-zoom-hold1/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=scene2-zoom-hold1/, 'deploy updated projector styles');
 assert.match(operatorHtml, /operatorController\.js\?v=prelude-phone-smooth1/, 'deploy updated operator audio replay behavior');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
@@ -32,6 +32,8 @@ assert.match(styles, /\.phone\.message-focus\{transform:scale\(1\.055\)\}/, 'pho
 assert.match(stage, /phone\.classList\.toggle\('chat-focus', scene\.type === 'chat' && focusActive\)/, 'WhatsApp messages share the strong reading focus');
 assert.match(stage, /phone\.classList\.toggle\('notification-focus', scene\.type === 'phone' && focusActive\)/, 'work notifications share the strong reading focus');
 assert.match(styles, /\.phone\.typing-focus,\.phone\.chat-focus,\.phone\.notification-focus\{transform:scale\(2\.15\)\}/, 'typing and incoming phone messages use the much larger phone zoom');
+assert.match(styles, /\.phone\.vibrate \.phone-edge\{animation:shake/, 'message vibration shakes the phone shell without overriding the phone zoom transform');
+assert.doesNotMatch(styles, /\.phone\.vibrate\{animation:shake/, 'the phone root never runs a transform animation that can cancel its zoom');
 assert.match(styles, /transform-origin:50% 86%/, 'the typing zoom is centered on the input area');
 assert.match(stage, /verticalCenterWithin\(target, phone\)/, 'work and WhatsApp zoom anchors follow the currently focused message');
 assert.match(stage, /--message-focus-y/, 'the focused message position is passed into the phone zoom');
