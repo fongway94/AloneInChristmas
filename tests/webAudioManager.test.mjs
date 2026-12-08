@@ -25,15 +25,21 @@ class MediaElementContext extends FakeContext {
 }
 globalThis.Audio = FakeHtmlAudio;
 const pitchSafe = new WebAudioManager(false, MediaElementContext);
-pitchSafe.load({id:'slow-ending',audio:{volume:1,effects:[{src:'ending-caption.mp3',at:0,playbackRate:.85,preservePitch:true,playbackGain:2,kind:'voice'}]}});
+pitchSafe.load({id:'slow-ending',audio:{volume:1,effects:[{src:'ending-caption.mp3',at:0,trimStart:.25,playbackRate:.85,preservePitch:true,playbackGain:2,kind:'voice'}]}});
 const pitchSafeTrack = pitchSafe.tracks[0], pitchSafeAudio = pitchSafe.fallbacks.get('ending-caption.mp3');
 assert.equal(pitchSafeTrack.htmlFallback,true,'pitch-preserved narration uses a media element through the shared Web Audio bus');
 assert.equal(pitchSafeAudio.audio.playbackRate,.85);
 assert.equal(pitchSafeAudio.audio.preservesPitch,true);
 pitchSafe.unlock(); pitchSafe.update(0,true,false,1,{voice:1});
+assert.equal(pitchSafeAudio.audio.currentTime,.25,'pitch-preserved HTML fallback skips the opening inhale at playback');
 assert.equal(pitchSafeAudio.gainNode.gain.value,2,'the slowed HTML-media voice still supports playback gain');
 pitchSafe.stop();
 if (priorAudioCtor === undefined) delete globalThis.Audio; else globalThis.Audio = priorAudioCtor;
+const trimmedVoice = new WebAudioManager(false, FakeContext);
+trimmedVoice.load({id:'trimmed-opening',audio:{effects:[{src:'opening-part.mp3',at:0,trimStart:.35,kind:'voice'}]}});
+await flush(); trimmedVoice.unlock(); trimmedVoice.update(0,true,false);
+assert.equal(trimmedVoice.tracks[0].node.offset,.35,'Web Audio starts a narration after its playback-only inhale trim');
+trimmedVoice.stop();
 const audio = new WebAudioManager(false, FakeContext), ctx = audio.context;
 const scene = (id, vol=.2) => ({id,audio:{music:{src:'song.mp3',loop:true,continuity:'song',volume:vol},effects:[{src:'message.wav',at:2,volume:.7}]}});
 audio.load(scene('one')); await flush();

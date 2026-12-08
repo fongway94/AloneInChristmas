@@ -27,6 +27,11 @@ lateSfx.load({id:'late-sfx',audio:{effects:[{src:'assets/audio/sfx/message-v2.wa
 lateSfx.update(.2,true,false);
 assert.equal(lateSfx.tracks[0].audio.currentTime,0,'short SFX starts at its attack instead of seeking into its tail');
 lateSfx.stop();
+const inhaleTrim = new AudioManager();
+inhaleTrim.load({id:'inhale-trim',audio:{effects:[{src:'opening.mp3',at:0,trimStart:.35,kind:'voice'}]}});
+inhaleTrim.update(0,true,false);
+assert.equal(inhaleTrim.tracks[0].audio.currentTime,.35,'HTML Audio begins after the configured inhale trim');
+inhaleTrim.stop();
 const slowNarration = new AudioManager();
 slowNarration.load({id:'slow-ending-caption',audio:{effects:[{src:'ending-caption.mp3',at:0,playbackRate:.85,preservePitch:true,kind:'voice'}]}});
 assert.equal(slowNarration.tracks[0].audio.playbackRate,.85);

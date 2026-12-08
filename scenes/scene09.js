@@ -21,10 +21,10 @@ export default [
       { at: 11, speaker: '👦 方炜', text: '对了！你要不要跟我们一起去看？', note: '' },
       { at: 13, speaker: '👥 众人', text: 'Merry Christmas！耶稣爱你！', note: '回头向观众，谢幕 ⭐' }
     ] },
-  { ...base, id: 'ending', type: 'closing', title: '结尾字幕', subtitle: '因为耶稣爱你', duration: 12, background: 'assets/images/ending-embrace-no-face.png', motion: { preset: 'embrace', intensity: .8 }, warmth: .12, caption: '这个圣诞节，也许你的世界仍有黑暗……\n\n但有一道光，从未离开。\n\n✨ 因为耶稣爱你。', captionAt: 1,
-    audio: { music: null, volume: 1, effects: [{ src: 'assets/audio/ending-caption-narration.mp3', at: 2, volume: 1, playbackRate: .85, preservePitch: true, kind: 'voice' }] },
-    description: '柔和光芒中的人物张开双臂，字幕出现后由生成的普通话女声以较慢语速朗读同一段结尾文字。',
-    cue: '盼望主题音乐持续播放；字幕于1秒出现，生成的普通话女声于2秒以约85%速度开始朗读字幕。音乐不淡出、不停止；停留至少8秒后，手动推进至黑场。' },
+  { ...base, id: 'ending', type: 'closing', title: '结尾字幕', subtitle: '因为耶稣爱你', duration: 42, background: 'assets/images/ending-embrace-hope.png', motion: { preset: 'embrace', intensity: .8 }, warmth: .12, caption: '这个圣诞节，也许你仍在经历一段黑暗的日子。\n\n但有一道光，从未离开你。\n\n「人要称他的名为以马内利。」\n\n以马内利，就是「神与我们同在」。《马太福音》1:23\n\n所以，即使你觉得孤单，但耶稣也一直都在。\n\n不要放弃，耶稣爱你！', captionAt: 1,
+    audio: { music: null, volume: 1, effects: [{ src: 'Music/final scene recording.mp4', at: 2, trimStart: .35, volume: 1, kind: 'voice' }] },
+    description: '明亮柔和的金白色光芒中，身穿白袍的人物张开双臂迎接观众；字幕出现后播放 Music/final scene recording.mp4 原有普通话录音。',
+    cue: '盼望主题音乐持续播放；字幕于1秒出现，Music/final scene recording.mp4 于2秒以原速播放，只在播放时略过开头吸气声，原始录音文件保持不变。音乐不淡出、不停止；录音播放完成后再手动推进至黑场。' },
   { ...base, id: 'ending-blackout', type: 'blackout', title: '谢幕黑场', subtitle: '音乐渐弱', duration: 8, background: '', motion: { preset: 'none', intensity: 0 },
     description: '最后字幕后进入全黑画面；盼望主题音乐在黑场中平滑淡出。',
     cue: '此画面保持纯黑，盼望主题音乐在8秒内淡出。音乐结束后再手动推进，结束演出。' }

@@ -27,7 +27,7 @@ assert.equal(scenes[0].background, '');
 assert.ok(scenes.slice(1, -1).every(s => !s.background || s.background.startsWith('assets/images/')));
 assert.ok(scenes.filter(s => /第六幕|第七幕|第八幕/.test(s.act)).length >= 4);
 assert.equal(scenes.at(-2).motion.preset, 'embrace');
-assert.equal(scenes.at(-2).background, 'assets/images/ending-embrace-no-face.png');
+assert.equal(scenes.at(-2).background, 'assets/images/ending-embrace-hope.png');
 assert.equal(scenes.at(-1).id, 'ending-blackout');
 assert.equal(scenes.at(-1).type, 'blackout');
 assert.equal(scenes.at(-1).background, '');
@@ -37,7 +37,7 @@ assert.equal(scenes.find(s => s.id === 'friends-photos').posts.length, 3);
 assert.deepEqual(scenes.find(s => s.id === 'alarm-work').notifications.map(n => n.receivedAt), ['08:35', '09:40', '11:15', '13:20', '14:50']);
 assert.deepEqual(scenes.find(s => s.id === 'friends-whatsapp').messages.map(m => m.sender), ['朋友A', '朋友B', '朋友C', '朋友D']);
 assert.ok(!scenes.some(s => s.id === 'encounter'));
-assert.match(scenes.find(s => s.id === 'ending').caption, /因为耶稣爱你/);
+assert.match(scenes.find(s => s.id === 'ending').caption, /不要放弃，耶稣爱你！/);
 assert.equal(scenes.find(s => s.id === 'prayer').audio.effects[0].src, 'Music/male3.mp4');
 assert.equal(new Set(scenes.map(s => s.id)).size, scenes.length);
 for (const scene of scenes) {

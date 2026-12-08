@@ -9,9 +9,9 @@ for (const scene of scenes) {
     assert.ok(existsSync(track.src), `${scene.id}: 缺少 ${track.src}`);
     if (track.kind === 'voice') {
       assert.equal(track.volume, 1, `${scene.id}: source recording keeps unity gain`);
-      if (scene.id === 'ending' && track.src === 'assets/audio/ending-caption-narration.mp3') {
-        assert.equal(track.playbackRate, .85, 'generated finale narration reads slower');
-        assert.equal(track.preservePitch, true, 'generated finale narration keeps its pitch');
+      if (scene.id === 'ending' && track.src === 'Music/final scene recording.mp4') {
+        assert.equal(track.playbackRate, undefined, 'the finale source recording plays at its original speed');
+        assert.equal(track.trimStart, .35, 'the finale recording skips the opening inhale only at playback');
       } else if (scene.id === 'opening-narration' && track.src.endsWith('opening-narration-part1.mp3')) {
         assert.equal(track.playbackRate, .95, 'the first prelude recording plays at 95% speed');
         assert.equal(track.preservePitch, true, 'the slower prelude recording keeps its pitch');

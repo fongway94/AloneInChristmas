@@ -42,7 +42,7 @@ export class AudioManager {
       }
       const audio = new Audio(item.src); audio.preload = 'auto'; audio.loop = !!item.loop && !item.repeatEvery;
       if (item.playbackRate) { audio.playbackRate = item.playbackRate; audio.preservesPitch = true; }
-      return { ...item, audio, started: false, startedAt: null, offset: 0, cycle: -1 };
+      return { ...item, audio, started: false, startedAt: null, offset: Math.max(0, item.trimStart ?? 0), cycle: -1 };
     });
     for (const track of previous) {
       if (reused.has(track)) continue;

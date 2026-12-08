@@ -121,7 +121,7 @@ export class WebAudioManager {
         });
         return prior;
       }
-      const track = { ...item, offset: 0, buffer: null, node: null, gain: null, cycle: -1, ended: false, lastTarget: 0, currentVolume: 0 };
+      const track = { ...item, offset: Math.max(0, item.trimStart ?? 0), buffer: null, node: null, gain: null, cycle: -1, ended: false, lastTarget: Math.max(0, item.trimStart ?? 0), currentVolume: 0 };
       if (item.preservePitch) {
         track.htmlFallback = true;
         this.fallbacks.set(item.src, this.makeFallback(item));
@@ -263,12 +263,13 @@ export class WebAudioManager {
       const start = fb.at || 0, end = fb.end ?? Infinity;
       if (time < start || time >= end || black || !playing) { if (!a.paused) a.pause(); continue; }
       const rate = fb.playbackRate > 0 ? fb.playbackRate : 1;
-      let target = (time - start) * rate;
+      let target = (time - start) * rate + (fb.offset ?? fb.trimStart ?? 0);
       if (fb.loop && !fb.repeatEvery) { const duration = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : Infinity; if (duration !== Infinity) target %= duration; }
       else if (Number.isFinite(a.duration) && a.duration > 0 && target >= a.duration) { if (!a.paused) a.pause(); continue; }
       const ready = a.readyState >= 1;
-      if (ready && !a.seeking && Number.isFinite(a.duration) && a.duration > 0 && Math.abs(a.currentTime - target) > 1.5) {
-        try { a.currentTime = target; } catch (_) {}
+      if (ready && !a.seeking && Number.isFinite(a.duration) && a.duration > 0
+        && (((fb.offset ?? fb.trimStart ?? 0) > 0 && !fb.trimApplied) || Math.abs(a.currentTime - target) > 1.5)) {
+        try { a.currentTime = target; fb.trimApplied = true; } catch (_) {}
       }
       const fadeIn = fb.pendingCrossfade ? 0 : fb.fadeIn && !fb.transitionAt
         ? Math.min(1, (Date.now() - (fb.startedAt ?? Date.now())) / (fb.fadeIn * 1000)) : 1;

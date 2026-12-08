@@ -1,4 +1,4 @@
-import { scenes } from '../scenes/index.js?v=voice-range400-7';
+import { scenes } from '../scenes/index.js?v=final-recording10';
 export { scenes };
 const KEY = 'alone-in-christmas-state-v6';
 const CHANNEL = 'alone-in-christmas-v6';
