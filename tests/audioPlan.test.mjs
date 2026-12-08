@@ -13,8 +13,8 @@ for (const scene of scenes) {
         assert.equal(track.playbackRate, undefined, 'the finale source recording plays at its original speed');
         assert.equal(track.trimStart, .35, 'the finale recording skips the opening inhale only at playback');
       } else if (scene.id === 'opening-narration' && track.src.endsWith('opening-narration-part1.mp3')) {
-        assert.equal(track.playbackRate, .95, 'the first prelude recording plays at 95% speed');
-        assert.equal(track.preservePitch, true, 'the slower prelude recording keeps its pitch');
+        assert.equal(track.playbackRate, undefined, 'the first prelude recording uses its natural speed');
+        assert.ok(track.volumeEnvelope?.length >= 3, 'the full prelude recording softens its opening breath using playback-only gain');
       } else if (scene.id === 'opening-narration' && track.src.endsWith('opening-narration-part2.mp3')) {
         assert.equal(track.playbackRate, .85, 'the final prelude question matches the finale at 85% speed');
         assert.equal(track.preservePitch, true, 'the slower final question keeps its pitch');

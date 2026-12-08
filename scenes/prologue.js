@@ -12,14 +12,16 @@ export default [
     background: '',
     caption: narration,
     captionAt: 0,
-    description: '正式第一幕前，舞台保持全黑并显示旁白文字；文字出现三秒后才从头播放沿用的普通话女声。两段旁白保留原始开头，第一段以约95%速度、最后一句以85%速度播放，均保持原有音高；第二段在第一段结束并停顿一秒后开始。',
-    cue: '黑屏显示完整旁白三秒，再从头播放现有的普通话录音，保留两段录音的完整开头，不裁切吸气声或说话内容。第一段以约95%速度、最后一句以85%速度播放，均保持原有音高；第一段结束后留一秒空白，再播放第二段；第二段按测得的电平差提高播放增益，与第一段接近。最后一句读完后停留片刻，再推进第一幕。',
+    description: '正式第一幕前，舞台保持全黑并显示旁白文字；三秒后从录音最开头播放第一段，轻柔压低开头吸气声并平滑带入原声语句；最后一句以85%速度播放并保持原有音高，两段间留一秒停顿。',
+    cue: '黑屏显示完整旁白三秒，再从录音最开头播放第一段；不裁切吸气声或任何说话内容，开头吸气声只在播放时轻柔压低，并平滑恢复到原有录音电平。第一段按原速播放；第一段结束后留一秒空白，再播放第二段；第二段以85%速度、保持原有音高，并按测得的电平差提高播放增益，与第一段接近。最后一句读完后停留片刻，再推进第一幕。',
     audio: {
       volume: 1,
       effects: [
-        { src: 'assets/audio/opening-narration-part1.mp3', at: 3, volume: 1, playbackRate: .95, preservePitch: true, kind: 'voice' },
-        // Preserve both recordings from their very first sample; the second follows a full one-second pause.
-        { src: 'assets/audio/opening-narration-part2.mp3', at: 19.7, volume: 1, playbackGain: 5.4, playbackRate: .85, preservePitch: true, kind: 'voice' }
+        { src: 'assets/audio/opening-narration-part1.mp3', at: 3, volume: 1, kind: 'voice', volumeEnvelope: [
+          { at: 0, gain: 0 }, { at: .08, gain: .16 }, { at: .4, gain: .16 }, { at: .6, gain: 1 }
+        ] },
+        // Keep the complete first take and one full second of silence before the final question.
+        { src: 'assets/audio/opening-narration-part2.mp3', at: 18.915918, volume: 1, playbackGain: 5.4, playbackRate: .85, preservePitch: true, kind: 'voice' }
       ]
     }
   }

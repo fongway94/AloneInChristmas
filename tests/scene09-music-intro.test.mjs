@@ -36,6 +36,10 @@ assert.equal(finalVoice.playbackRate, undefined, 'the original recording plays a
 assert.equal(finalVoice.volume, 1, 'the source recording uses unity track gain');
 assert.ok(existsSync(finalVoice.src), 'the requested recording is present in the repository');
 assert.equal(ending.duration, 42, 'the longer hope caption leaves room for the recording and reading time');
+assert.equal(ending.captionPages.length, 6, 'the finale breaks the full message into large readable excerpts');
+assert.equal(ending.captionPages.map(page => page.text).join('\n\n'), ending.caption, 'all original ending wording is retained across the large excerpts');
+assert.equal(ending.captionPages[0].at, ending.captionAt, 'the first large excerpt appears at the original caption cue');
+assert.ok(ending.captionPages.every((page, i, pages) => page.at < ending.duration && (!i || page.at > pages[i - 1].at)), 'large excerpts change in a timed sequence');
 assert.ok(blackout, 'a dedicated pure-black scene follows the final caption');
 assert.equal(blackout.type, 'blackout');
 assert.equal(blackout.background, '');

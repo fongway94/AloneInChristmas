@@ -1,4 +1,5 @@
 // 舞台窗口播放音频；操作台内嵌预览始终静音。
+import { envelopeGain } from './audioEnvelope.js?v=prelude-phone-smooth1';
 export class AudioManager {
   constructor(muted = false) { this.muted = muted; this.scene = null; this.tracks = []; this.retiring = []; }
   // HTML Audio 後備路徑：以 fetch 預熱 HTTP 快取，讓 <audio> 元素切換時即時播放
@@ -124,7 +125,8 @@ export class AudioManager {
       const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1))
         * Math.min(1, Math.max(0, track.volume ?? 1));
       const playbackGain = Math.max(0, track.playbackGain ?? 1);
-      let targetVolume = Math.min(16, Math.max(0, masterVolume * sourceLevel * playbackGain * groupVolume * fadeIn * fadeOut));
+      const envelope = envelopeGain(track.volumeEnvelope, Math.max(0, target - track.offset));
+      let targetVolume = Math.min(16, Math.max(0, masterVolume * sourceLevel * playbackGain * groupVolume * fadeIn * fadeOut * envelope));
       if (targetVolume === 0) track.transitionAt = null;
       if (track.transitionAt) {
         const p = Math.min(1, (Date.now() - track.transitionAt) / (track.transitionDuration ?? 1200));
