@@ -21,6 +21,10 @@ export function phoneFocusIntervals(scene) {
       : scene.type === 'social' ? (scene.posts || []).map(item => item.at)
         : scene.type === 'call' ? [scene.phoneShowAt ?? 1] : [];
   const focusDuration = scene.type === 'chat' ? 2.4 : 1.35;
+  if (scene.type === 'phone' || scene.type === 'chat') {
+    if (!events.length) return [];
+    return [{ start: events[0], end: events.at(-1) + focusDuration }];
+  }
   const intervals = events.map(start => ({ start, end: start + focusDuration }));
   if (scene.type === 'draft') {
     const { start, end } = draftTiming(scene);
