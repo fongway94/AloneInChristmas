@@ -23,6 +23,14 @@ const alarmTracks = effectTracks('alarm-work');
 assert.equal(alarmTracks.filter(track => track.name === '闹钟').length, 1, 'the alarm has one active cue');
 assert.equal(alarmTracks.filter(track => track.name === '手机讯息').length, 5, 'every work message has a beep cue');
 assert.ok(alarmTracks.filter(track => track.name === '手机讯息').every(track => track.volume >= .7));
+const workRing = alarmTracks.find(track => track.name === '闹钟');
+const workRingWav = readFileSync(workRing.src);
+const ringData = workRingWav.indexOf('data');
+const ringDuration = workRingWav.readUInt32LE(ringData + 4) / workRingWav.readUInt32LE(28);
+const firstWorkMessage = alarmTracks.find(track => track.name === '手机讯息');
+assert.ok(firstWorkMessage.at - workRing.at >= ringDuration + 1.9
+  && firstWorkMessage.at - workRing.at <= ringDuration + 2.1,
+'first work message follows the ring end by approximately two seconds');
 const chatTracks = effectTracks('friends-whatsapp').filter(track => track.name === '手机讯息');
 assert.equal(chatTracks.length, 4, 'each WhatsApp message has a beep cue');
 assert.ok(chatTracks.every(track => track.volume >= .7));

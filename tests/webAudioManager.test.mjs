@@ -131,6 +131,15 @@ assert.equal(slowTrack.gain.gain.value,1,'original voice recording uses unity pl
 slowVoice.context.currentTime = 5;
 assert.ok(Math.abs(slowVoice.position(slowTrack) - 4.8) < .001,'timeline tracks the slowed audio source accurately');
 slowVoice.stop();
+const breathSoftened = new WebAudioManager(false, FakeContext);
+breathSoftened.load({id:'soft-opening',audio:{effects:[{src:'breath-soften-web.mp3',at:0,volume:1,kind:'voice',volumeEnvelope:[{at:0,gain:0},{at:.08,gain:.16},{at:.4,gain:.16},{at:.6,gain:1}]}]}});
+await flush(); breathSoftened.unlock(); breathSoftened.update(.1,true,false);
+assert.ok(Math.abs(breathSoftened.tracks[0].currentVolume-.16)<.001,'Web Audio applies the soft inhale attenuation without seeking or trimming');
+breathSoftened.update(.5,true,false);
+assert.ok(Math.abs(breathSoftened.tracks[0].currentVolume-.58)<.01,'Web Audio smoothly restores full narration level');
+breathSoftened.update(.6,true,false);
+assert.equal(breathSoftened.tracks[0].currentVolume,1,'Web Audio leaves the rest of the take unchanged');
+breathSoftened.stop();
 const matchedQuestion = new WebAudioManager(false, FakeContext);
 matchedQuestion.load({id:'opening',audio:{volume:1,effects:[{src:'opening-part2.mp3',at:0,volume:1,playbackGain:5.4,kind:'voice'}]}}); await flush();
 matchedQuestion.unlock(); matchedQuestion.update(0,true,false,1,{voice:1});

@@ -20,7 +20,7 @@ export function phoneFocusIntervals(scene) {
     : scene.type === 'chat' ? (scene.messages || []).map(item => item.at)
       : scene.type === 'social' ? (scene.posts || []).map(item => item.at)
         : scene.type === 'call' ? [scene.phoneShowAt ?? 1] : [];
-  const focusDuration = scene.type === 'chat' ? 2.4 : 1.35;
+  const focusDuration = scene.type === 'chat' ? 2.4 : scene.type === 'phone' ? 2 : 1.35;
   if (scene.type === 'phone' || scene.type === 'chat') {
     if (!events.length) return [];
     return [{ start: events[0], end: events.at(-1) + focusDuration }];

@@ -1,19 +1,19 @@
 const room = 'assets/images/penang-bedroom.png';
 const base = { act: '第二幕：现实', transitionIn: 1.4, audio: { music: null, effects: [], volume: .7 } };
 export default [
-  { ...base, id: 'alarm-work', type: 'phone', title: '新的一天', subtitle: '闹钟与工作讯息', duration: 18, background: room, clock: '08:30', date: '12月24日',
+  { ...base, id: 'alarm-work', type: 'phone', title: '新的一天', subtitle: '闹钟与工作讯息', duration: 22, background: room, clock: '08:30', date: '12月24日',
     description: '闹钟响起，女孩急忙穿上外套，开始一天的工作。电话、工作讯息接连而来，她不停接听、记录。',
     caption: '忙碌的一天',
     captionAt: 0,
     captionDuration: 5,
     phoneShowAt: 7,
-    cue: '先只显示「忙碌的一天」字幕和背景，约5秒后字幕淡出，2秒後手机淡入，工作讯息依次出现；演员配合接听和记录。',
+    cue: '先只显示「忙碌的一天」字幕和背景，约5秒后字幕淡出，7秒手机淡入。8.5秒响起闹钟，铃声结束后再等约2秒才出现第一则工作讯息；其余工作讯息平顺依次出现，演员配合接听和记录。',
     notifications: [
-      { at: 9, receivedAt: '08:35', sender: '工作通知', message: '早安，今天的报告请尽快交给我。', icon: '工', color: 'slate' },
-      { at: 9.5, receivedAt: '09:40', sender: '主管', message: '客户还在等回复，麻烦你再跟进一下。', icon: '信', color: 'sage' },
-      { at: 11, receivedAt: '11:15', sender: '工作通知', message: '会议时间提前了，请记得准时出席。', icon: '工', color: 'slate' },
-      { at: 13, receivedAt: '13:20', sender: '同事', message: '午餐一起吗？', icon: '信', color: 'sage' },
-      { at: 15, receivedAt: '14:50', sender: '工作群组', message: '下午会议室已更换，请注意。', icon: '工', color: 'slate' }
+      { at: 12.814, receivedAt: '08:35', sender: '工作通知', message: '早安，今天的报告请尽快交给我。', icon: '工', color: 'slate' },
+      { at: 13.314, receivedAt: '09:40', sender: '主管', message: '客户还在等回复，麻烦你再跟进一下。', icon: '信', color: 'sage' },
+      { at: 14.814, receivedAt: '11:15', sender: '工作通知', message: '会议时间提前了，请记得准时出席。', icon: '工', color: 'slate' },
+      { at: 16.814, receivedAt: '13:20', sender: '同事', message: '午餐一起吗？', icon: '信', color: 'sage' },
+      { at: 18.814, receivedAt: '14:50', sender: '工作群组', message: '下午会议室已更换，请注意。', icon: '工', color: 'slate' }
     ],
     dialogues: [
       { at: 4, speaker: '悠兒', text: '喂，好、好，我马上处理……', note: '接电话' }

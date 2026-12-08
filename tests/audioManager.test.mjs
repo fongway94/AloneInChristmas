@@ -6,6 +6,15 @@ class FakeAudio {
   pause() { this.paused = true; }
 }
 globalThis.Audio = FakeAudio;
+const envelopeManager = new AudioManager();
+envelopeManager.load({id:'soft-opening',audio:{effects:[{src:'breath-soften.mp3',at:0,volume:1,volumeEnvelope:[{at:0,gain:0},{at:.08,gain:.16},{at:.4,gain:.16},{at:.6,gain:1}]}]}});
+envelopeManager.update(.1,true,false);
+assert.ok(Math.abs(envelopeManager.tracks[0].audio.volume-.16)<.001,'the inhale is softly attenuated without seeking past its start');
+envelopeManager.update(.5,true,false);
+assert.ok(Math.abs(envelopeManager.tracks[0].audio.volume-.58)<.01,'the opening voice rises smoothly toward its natural level');
+envelopeManager.update(.6,true,false);
+assert.equal(envelopeManager.tracks[0].audio.volume,1,'the rest of the recording retains its original level');
+envelopeManager.stop();
 const realNow = Date.now; let fakeNow = 100000; Date.now = () => fakeNow;
 const manager = new AudioManager();
 manager.load({ audio: { volume: 1, effects: [{ src: 'prayer.mp3', at: 2, end: 20.7, volume: 1 }] } });

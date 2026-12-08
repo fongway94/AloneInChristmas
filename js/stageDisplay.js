@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=replay-finale1';
-import { createAudioManager } from './createAudioManager.js?v=replay-finale1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=prelude-phone-smooth1';
+import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=replay-finale1';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
@@ -22,10 +22,10 @@ function fitFinalCaption(caption) {
   const stage = document.getElementById('stage');
   if (!stage?.clientHeight || !caption.clientHeight) return;
   const step = .2;
-  let size = 8.2;
+  let size = 12.5;
   caption.style.setProperty('font-size', `${size}cqh`, 'important');
-  while (size > 3.8 && caption.scrollHeight > caption.clientHeight + 1) {
-    size = Math.max(3.8, Math.round((size - step) * 10) / 10);
+  while (size > 8.2 && caption.scrollHeight > caption.clientHeight + 1) {
+    size = Math.max(8.2, Math.round((size - step) * 10) / 10);
     caption.style.setProperty('font-size', `${size}cqh`, 'important');
   }
 }
@@ -210,12 +210,12 @@ function build(scene) {
     readable.append(sender, message); layer.append(readable);
   }
   let caption = null;
-  if (scene.caption) { caption = document.createElement('div'); caption.className = 'scene-caption'; caption.classList.toggle('short', Array.from(scene.caption).length <= 12); caption.classList.toggle('final-caption', scene.id === 'ending'); caption.textContent = scene.caption; layer.append(caption); }
+  if (scene.caption) { caption = document.createElement('div'); caption.className = 'scene-caption'; caption.classList.toggle('short', Array.from(scene.caption).length <= 12); caption.classList.toggle('final-caption', scene.id === 'ending'); caption.textContent = scene.captionPages?.[0]?.text || scene.caption; layer.append(caption); }
   const fade = document.createElement('div'); fade.className = 'blackout'; layer.append(fade);
 
   root.append(layer);
   if (scene.id === 'ending') fitFinalCaption(caption);
-  return { layer, phone, cards, caption, readable, motion, lightReveal, phoneFocus, motionFrame: null };
+  return { layer, phone, cards, caption, readable, motion, lightReveal, phoneFocus, motionFrame: null, captionPageIndex: scene.captionPages?.length ? 0 : null };
 }
 manager.subscribe(value => {
   state = value;
@@ -252,7 +252,17 @@ function frame() {
     if (view.lightReveal) { const reveal = Math.max(0, Math.min(1, (time - (scene.lightAt || 0)) / (scene.lightDuration || 5))); view.lightReveal.style.opacity = String(entrance * reveal); }
     layer.classList.toggle('paused', !state.playing || state.black || fullyFaded);
     if (caption) {
-      const captionShow = time >= scene.captionAt && (!scene.captionDuration || time < scene.captionAt + scene.captionDuration);
+      const pages = scene.captionPages;
+      const pageIndex = pages?.length ? pages.reduce((current, page, index) => time >= page.at ? index : current, -1) : -1;
+      const captionShow = pages?.length ? pageIndex >= 0
+        : time >= scene.captionAt && (!scene.captionDuration || time < scene.captionAt + scene.captionDuration);
+      if (pages?.length && pageIndex >= 0 && view.captionPageIndex !== pageIndex) {
+        caption.classList.remove('visible');
+        caption.textContent = pages[pageIndex].text;
+        fitFinalCaption(caption);
+        void caption.offsetWidth;
+        view.captionPageIndex = pageIndex;
+      }
       caption.classList.toggle('visible', captionShow);
     }
 
@@ -272,10 +282,12 @@ function frame() {
         else break;
       }
       const focusActive = phoneVisible && phoneFocusActive(view.phoneFocus, time);
-      if (focusActive && messageFocusIndex >= 0 && view.messageFocusIndex !== messageFocusIndex) {
-        const target = scene.type === 'phone'
-          ? phone.querySelectorAll('.notification')[messageFocusIndex]
-          : phone.querySelectorAll('.chat-bubble')[messageFocusIndex];
+      const chooseFocusAnchor = focusActive && messageFocusIndex >= 0
+        && (view.messageFocusIndex == null || view.messageFocusIndex < 0);
+      if (chooseFocusAnchor) {
+        // Keep the zoom centered on the stable message area instead of jumping to each new card.
+        const target = scene.type === 'phone' ? phone.querySelector('.notifications')
+          : scene.type === 'chat' ? phone.querySelector('.chat-feed') : null;
         if (target) phone.style.setProperty('--message-focus-y', `${verticalCenterWithin(target, phone)}%`);
         view.messageFocusIndex = messageFocusIndex;
       } else if (!focusActive) view.messageFocusIndex = -1;

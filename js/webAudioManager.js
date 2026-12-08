@@ -1,3 +1,4 @@
+import { envelopeGain } from './audioEnvelope.js?v=prelude-phone-smooth1';
 // Web Audio 將短音效、音乐与人声统一混音。用户只需在输出页面互动一次；
 // 后续画面无需为每个新音轨重新取得浏览器自动播放权限。
 // 若某首 MP3 无法被 Web Audio API 解码，会自动回退为 HTML Audio（<audio>）播放，
@@ -254,7 +255,8 @@ export class WebAudioManager {
       const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1))
         * Math.min(1, Math.max(0, track.volume ?? 1));
       const playbackGain = Math.max(0, track.playbackGain ?? 1);
-      let volume = Math.min(32, Math.max(0, masterVolume * groupVolume * sourceLevel * playbackGain * fadeIn * fadeOut));
+      const envelope = envelopeGain(track.volumeEnvelope, Math.max(0, target - track.offset));
+      let volume = Math.min(32, Math.max(0, masterVolume * groupVolume * sourceLevel * playbackGain * fadeIn * fadeOut * envelope));
       if (volume === 0) track.transitionAt = null;
       if (track.transitionAt != null) {
         const p = Math.min(1, (ctx.currentTime - track.transitionAt) / (track.transitionDuration ?? 1.2));
@@ -284,7 +286,8 @@ export class WebAudioManager {
       const group = levels[fb.kind] ?? 1;
       // 后备轨若可连接 Web Audio，同样经过峰值保护并支持滑杆增益。
       const sourceLevel = Math.min(1, Math.max(0, this.scene.audio.volume ?? 1)) * Math.min(1, Math.max(0, fb.volume ?? 1));
-      let targetVolume = Math.min(32, Math.max(0, masterVolume * sourceLevel * (fb.playbackGain ?? 1) * group * fadeIn));
+      const envelope = envelopeGain(fb.volumeEnvelope, Math.max(0, target - (fb.offset ?? fb.trimStart ?? 0)));
+      let targetVolume = Math.min(32, Math.max(0, masterVolume * sourceLevel * (fb.playbackGain ?? 1) * group * fadeIn * envelope));
       if (fb.transitionAt) {
         const p = Math.min(1, (Date.now() - fb.transitionAt) / (fb.transitionDuration ?? 1200));
         targetVolume = fb.fromVolume + (targetVolume - fb.fromVolume) * p;
