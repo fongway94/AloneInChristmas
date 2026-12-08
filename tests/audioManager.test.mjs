@@ -129,3 +129,18 @@ noRanges.update(8,true,false); assert.equal(stream.currentTime,0); assert.equal(
 stream.currentTime=1; noRanges.update(10,true,false); assert.equal(stream.currentTime,1, '不可定位时不能反复重置播放');
 noRanges.stop();
 console.log('不支持随机定位的服务器播放测试通过。');
+
+const replay = new AudioManager();
+const replayScene = {id:'prelude',audio:{effects:[{src:'prelude.mp3',at:3,kind:'voice'}]}};
+replay.load(replayScene); replay.update(3,true,false);
+const firstPlayback = replay.tracks[0].audio;
+assert.equal(firstPlayback.playCount,1);
+replay.load(replayScene);
+assert.equal(firstPlayback.paused,true,'same-scene replay stops the prior audio element');
+assert.equal(firstPlayback.src,'','same-scene replay releases the prior media source');
+assert.notEqual(replay.tracks[0].audio,firstPlayback,'same-scene replay creates a fresh audio element');
+replay.update(0,true,false);
+assert.equal(replay.tracks[0].audio.playCount,0,'the prelude cue does not fire before its three-second mark');
+replay.update(3,true,false);
+assert.equal(replay.tracks[0].audio.playCount,1,'same-scene replay starts once at the cue from the beginning');
+replay.stop();

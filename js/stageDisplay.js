@@ -1,7 +1,7 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=final-recording10';
-import { createAudioManager } from './createAudioManager.js?v=final-recording10';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=replay-finale1';
+import { createAudioManager } from './createAudioManager.js?v=replay-finale1';
 import { createAtmosphere } from './atmosphere.js';
-import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=final-recording10';
+import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=replay-finale1';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 import { xmasSynth } from './xmasSynth.js?v=audio4';
 const manager = new SceneManager();
@@ -16,6 +16,18 @@ function sceneAudioSources(scene) {
     ...(cfg.ambience || []).map(item => item.src),
     ...(cfg.effects || []).filter(item => !item.preservePitch).map(item => item.src)
   ].filter(Boolean);
+}
+function fitFinalCaption(caption) {
+  if (!caption) return;
+  const stage = document.getElementById('stage');
+  if (!stage?.clientHeight || !caption.clientHeight) return;
+  const step = .2;
+  let size = 8.2;
+  caption.style.setProperty('font-size', `${size}cqh`, 'important');
+  while (size > 3.8 && caption.scrollHeight > caption.clientHeight + 1) {
+    size = Math.max(3.8, Math.round((size - step) * 10) / 10);
+    caption.style.setProperty('font-size', `${size}cqh`, 'important');
+  }
 }
 function sceneImageSources(scene) {
   if (!scene) return [];
@@ -202,6 +214,7 @@ function build(scene) {
   const fade = document.createElement('div'); fade.className = 'blackout'; layer.append(fade);
 
   root.append(layer);
+  if (scene.id === 'ending') fitFinalCaption(caption);
   return { layer, phone, cards, caption, readable, motion, lightReveal, phoneFocus, motionFrame: null };
 }
 manager.subscribe(value => {

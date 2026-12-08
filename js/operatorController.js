@@ -1,6 +1,6 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=final-recording10';
-import { createAudioManager } from './createAudioManager.js?v=final-recording10';
-import { draftTextLength } from './phoneTimeline.js?v=final-recording10';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=replay-finale1';
+import { createAudioManager } from './createAudioManager.js?v=replay-finale1';
+import { draftTextLength } from './phoneTimeline.js?v=replay-finale1';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
 const manager = new SceneManager();
 const localAudio = createAudioManager();

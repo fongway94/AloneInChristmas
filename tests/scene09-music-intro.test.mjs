@@ -30,8 +30,8 @@ assert.equal(ending.audio.music.end, undefined, 'the captions do not stop the mu
 assert.equal(ending.audio.music.fadeOut, undefined, 'the captions do not start the fade-out');
 const finalVoice = ending.audio.effects.find(track => track.src === 'Music/final scene recording.mp4');
 assert.ok(finalVoice, 'the ending uses the exact requested final-scene recording');
-assert.equal(finalVoice.at, 2, 'the recording starts after the caption appears');
-assert.equal(finalVoice.trimStart, .35, 'the opening inhale is skipped at playback without editing the source recording');
+assert.equal(finalVoice.at, 4, 'the recording starts four seconds after the scene begins');
+assert.equal(finalVoice.trimStart, .35, 'the existing final-scene playback trim is preserved');
 assert.equal(finalVoice.playbackRate, undefined, 'the original recording plays at its native speed');
 assert.equal(finalVoice.volume, 1, 'the source recording uses unity track gain');
 assert.ok(existsSync(finalVoice.src), 'the requested recording is present in the repository');
