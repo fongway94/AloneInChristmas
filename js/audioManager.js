@@ -24,6 +24,12 @@ export class AudioManager {
     this.scene = scene;
     if (this.muted || !scene?.audio) { this.stop(); return; }
     const config = scene.audio;
+    const restarting = scene?.id != null && oldScene?.id === scene.id;
+    if (restarting) {
+      for (const track of previous) { track.audio.pause(); track.audio.src = ''; }
+      for (const track of this.retiring) { track.audio.pause(); track.audio.src = ''; }
+      this.retiring = [];
+    }
     const entries = [
       ...(config.music ? [{ ...config.music, kind: 'music' }] : []),
       ...(config.ambience || []).map(item => ({ ...item, kind: 'effects' })),

@@ -85,6 +85,14 @@ export class WebAudioManager {
     this.scene = scene;
     if (!this.context || !scene?.audio) { this.stop(); return; }
     const config = scene.audio;
+    const restarting = scene?.id != null && oldScene?.id === scene.id;
+    if (restarting) {
+      for (const track of previous) this.stopTrack(track);
+      for (const item of this.retiring) this.stopTrack(item.track);
+      for (const fallback of this.fallbacks.values()) this.disposeFallback(fallback);
+      this.retiring = [];
+      this.fallbacks.clear();
+    }
     const entries = [
       ...(config.music ? [{ ...config.music, kind: 'music' }] : []),
       ...(config.ambience || []).map(item => ({ ...item, kind: 'effects' })),

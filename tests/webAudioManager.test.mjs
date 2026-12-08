@@ -163,6 +163,20 @@ assert.ok(Math.abs(closingFade.tracks[0].currentVolume-.4)<.001,'music is halfwa
 closingFade.update(8,true,false);
 assert.equal(closingFade.tracks[0].node,null,'music stops after the full eight-second fade');
 closingFade.stop();
+const replayWeb = new WebAudioManager(false, FakeContext);
+const replayScene = {id:'prelude',audio:{effects:[{src:'prelude-replay.mp3',at:3,kind:'voice'}]}};
+replayWeb.load(replayScene); await flush(); replayWeb.unlock(); replayWeb.update(3,true,false);
+const firstNode = replayWeb.tracks[0].node;
+assert.ok(firstNode,'first prelude playback starts');
+replayWeb.load(replayScene);
+assert.equal(firstNode.stopped,true,'same-scene replay stops the old Web Audio source');
+assert.equal(replayWeb.retiring.length,0,'same-scene replay discards any retiring audio');
+await flush(); replayWeb.update(0,true,false);
+assert.equal(replayWeb.tracks[0].node,null,'replay observes the opening cue delay from time zero');
+replayWeb.update(3,true,false);
+assert.ok(replayWeb.tracks[0].node,'replayed prelude starts again at its cue');
+assert.equal(replayWeb.tracks[0].node.offset,0,'replayed prelude starts from the beginning of the recording');
+replayWeb.stop();
 globalThis.fetch = originalFetch;
 console.log('Web Audio 解锁、分轨、暂停黑场、连续播放、切换淡化及延迟解码测试通过。');
 // iOS 兼容手势：在 resume 的同时启动一个静音缓冲，不能产生可闻提示声。
