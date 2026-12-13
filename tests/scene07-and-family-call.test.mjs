@@ -13,11 +13,16 @@ assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response fo
 assert.equal(bench.dialogues[2].displayAt, 18.328, 'the prayer request stays in the bench scene with the male2 recording');
 assert.equal(bench.dialogues[2].text, '虽然我不知道你经历了什么，但如果你愿意的话，我可以为你祷告吗？');
 const prayer = scenes.find(scene => scene.id === 'prayer');
-assert.equal(prayer.captionAt, 4.55, 'the first prayer caption appears when male3 begins speaking after its opening silence');
-assert.match(prayer.caption, /^亲爱的主耶稣，虽然我不知道她经历了什么/);
-assert.deepEqual(prayer.captionPages.map(page => page.at), [4.55, 6.6, 10.05, 12.05, 14.75, 16.5, 17.95, 20.45, 22.1, 24.7, 27.15], 'the prayer phrases change at the recording pauses');
-assert.equal(prayer.captionPages.map(page => page.text).join(''), prayer.caption.replaceAll('\n\n', ''), 'the timed prayer phrases preserve the full prayer wording');
-assert.equal(prayer.captionEndAt, 27.875, 'the prayer text fades out at the end of male3 before the late conversation begins');
+const prayerLines = prayer.dialogues.filter(line => line.speaker === '男孩' && line.displayAt != null);
+assert.deepEqual(prayerLines.map(line => [line.displayAt, line.text]), [
+  [4.55, '亲爱的主耶稣，虽然我不知道她经历了什么，但祢都知道。'],
+  [12.05, '求祢安慰她受伤的心，擦干她的眼泪。'],
+  [16.5, '让她知道，即使在最孤独的时候，她也不是一个人。'],
+  [22.1, '因为祢一直爱着她。'],
+  [24.7, '奉主耶稣基督的名祷告，阿们。']
+], 'the prayer appears as five full sentences timed to the speech in bottom dialogue style');
+assert.equal(prayerLines.at(-1).displayUntil, 27.875, 'the last prayer sentence fades out at the end of male3 before the late conversation begins');
+assert.ok(!prayer.caption, 'the prayer does not also show as a center-screen paragraph');
 assert.ok(!prayer.dialogues.some(line => line.text.includes('我可以为你祷告吗')), 'the permission question is not duplicated in the next scene');
 assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).slice(-4).map(line => [line.at, line.speaker, line.text]), [
   [30.875, '女孩', '你为什么要为我祷告？我们又不认识。'],

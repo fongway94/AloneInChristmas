@@ -11,19 +11,7 @@ export default [
       { at: 8, displayAt: 17, speaker: '女孩', text: '（没有回答，只是轻轻摇头，眼泪慢慢流下）', note: '' },
       { at: 18.328, displayAt: 18.328, speaker: '男孩', text: '虽然我不知道你经历了什么，但如果你愿意的话，我可以为你祷告吗？', note: '' }
     ] },
-  { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 56, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24, caption: '亲爱的主耶稣，虽然我不知道她经历了什么，但祢都知道。\n\n求祢安慰她受伤的心，擦干她的眼泪。\n\n让她知道，即使在最孤独的时候，她也不是一个人。\n\n因为祢一直爱着她。\n\n奉主耶稣基督的名祷告，阿们。', captionAt: 4.55, captionPages: [
-    { at: 4.55, text: '亲爱的主耶稣，' },
-    { at: 6.6, text: '虽然我不知道她经历了什么，' },
-    { at: 10.05, text: '但祢都知道。' },
-    { at: 12.05, text: '求祢安慰她受伤的心，' },
-    { at: 14.75, text: '擦干她的眼泪。' },
-    { at: 16.5, text: '让她知道，' },
-    { at: 17.95, text: '即使在最孤独的时候，' },
-    { at: 20.45, text: '她也不是一个人。' },
-    { at: 22.1, text: '因为祢一直爱着她。' },
-    { at: 24.7, text: '奉主耶稣基督的名祷告，' },
-    { at: 27.15, text: '阿们。' }
-  ], captionEndAt: 27.875,
+  { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 56, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24,
     audio: { music: null, volume: 1, effects: [
       voice('male3', 3),
       voice('female1', 30.875),
@@ -32,8 +20,13 @@ export default [
       voice('male5', 47.539)
     ] },
     description: '男孩询问是否可以为她祷告；女孩惊讶、犹豫，最后轻轻点头。男孩低头、双手合十，为女孩祷告。',
-    cue: '录音顺序：male3从3秒开始；祷告字幕按录音中的停顿，在4.55、6.6、10.05、12.05、14.75、16.5、17.95、20.45、22.1、24.7及27.15秒逐句显示，并在27.875秒淡出；之后结束3秒后female1，再依序播放male4、female2、male5。所有预录对白结束、演员表演完成后再推进。',
+    cue: '录音顺序：male3从3秒开始；五句祷告字幕在4.55、12.05、16.5、22.1、24.7秒依次显示于画面下方，并于27.875秒淡出；之后结束3秒后female1，再依序播放male4、female2、male5。所有预录对白结束、演员表演完成后再推进。',
     dialogues: [
+      { at: 4.55, displayAt: 4.55, speaker: '男孩', text: '亲爱的主耶稣，虽然我不知道她经历了什么，但祢都知道。', note: '' },
+      { at: 12.05, displayAt: 12.05, speaker: '男孩', text: '求祢安慰她受伤的心，擦干她的眼泪。', note: '' },
+      { at: 16.5, displayAt: 16.5, speaker: '男孩', text: '让她知道，即使在最孤独的时候，她也不是一个人。', note: '' },
+      { at: 22.1, displayAt: 22.1, speaker: '男孩', text: '因为祢一直爱着她。', note: '' },
+      { at: 24.7, displayAt: 24.7, displayUntil: 27.875, speaker: '男孩', text: '奉主耶稣基督的名祷告，阿们。', note: '' },
       { at: 10, speaker: '女孩', text: '（惊讶地看着他，犹豫片刻后，轻轻点头）', note: '' },
       { at: 30.875, speaker: '女孩', text: '你为什么要为我祷告？我们又不认识。', note: '' },
       { at: 37.12, speaker: '男孩', text: '因为耶稣爱你。', note: '' },
