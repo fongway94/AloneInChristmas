@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act6-crowd-motion4';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act7-prayer-dialogue6';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
@@ -233,9 +233,8 @@ function build(scene) {
     const hasSpokenLines = scene.dialogues.some(item => !/^[（(]/.test(item.text.trim()));
     if (hasSpokenLines && ['bench-meeting', 'prayer', 'testimony-talk'].includes(scene.id)) {
       dialogue = document.createElement('div'); dialogue.className = 'scene-dialogue'; dialogue.setAttribute('aria-live', 'polite');
-      const speaker = document.createElement('div'); speaker.className = 'd-speaker';
       const text = document.createElement('div'); text.className = 'd-text';
-      dialogue.append(speaker, text); layer.append(dialogue);
+      dialogue.append(text); layer.append(dialogue);
     }
   }
   const fade = document.createElement('div'); fade.className = 'blackout'; layer.append(fade);
@@ -318,7 +317,6 @@ function frame() {
       const showDialogue = !!item && time < Math.min(nextStart, start + 8, scene.duration);
       if (index !== view.dialogueIndex) {
         view.dialogue.classList.remove('visible');
-        view.dialogue.querySelector('.d-speaker').textContent = item?.speaker || '';
         view.dialogue.querySelector('.d-text').textContent = item?.text || '';
         void view.dialogue.offsetWidth;
         view.dialogueIndex = index;
