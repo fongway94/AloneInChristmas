@@ -11,6 +11,7 @@ assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328], 'both
 assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
 assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
 assert.equal(bench.dialogues[2].displayAt, 18.328, 'the prayer request stays in the bench scene with the male2 recording');
+assert.equal(bench.dialogues[2].text, '虽然我不知道你经历了什么，但如果你愿意的话，我可以为你祷告吗？');
 const prayer = scenes.find(scene => scene.id === 'prayer');
 assert.equal(prayer.captionAt, 3, 'the written prayer appears with the start of the prayer recording');
 assert.match(prayer.caption, /^亲爱的主耶稣，虽然我不知道她经历了什么/);
@@ -20,7 +21,7 @@ assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).sli
   [30.875, '女孩', '你为什么要为我祷告？我们又不认识。'],
   [37.12, '男孩', '因为耶稣爱你。'],
   [41.104, '女孩', '耶稣……爱我？'],
-  [47.539, '男孩', '其实，我也曾经历过很难熬的日子。']
+  [47.539, '男孩', '其实我也曾经……经历过很难熬的日子。']
 ], 'the late Act Seven conversation, including the boy’s final line, follows the recorded cues');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
 assert.equal(actEight.dialogues.at(-1).text, '但我知道，无论发生什么事，我都不需要独自面对。', 'Act Eight keeps the boy’s closing testimony line');

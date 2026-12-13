@@ -9,7 +9,7 @@ export default [
     dialogues: [
       { at: 4, displayAt: 12, speaker: '男孩', text: '你还好吗？', note: '轻声' },
       { at: 8, displayAt: 17, speaker: '女孩', text: '（没有回答，只是轻轻摇头，眼泪慢慢流下）', note: '' },
-      { at: 18.328, displayAt: 18.328, speaker: '男孩', text: '虽然我不知道你经历了什么，但如果你愿意，我可以为你祷告吗？', note: '' }
+      { at: 18.328, displayAt: 18.328, speaker: '男孩', text: '虽然我不知道你经历了什么，但如果你愿意的话，我可以为你祷告吗？', note: '' }
     ] },
   { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 56, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24, caption: '亲爱的主耶稣，虽然我不知道她经历了什么，但祢都知道。求祢安慰她受伤的心，擦干她的眼泪。让她知道，即使在最孤独的时候，她也不是一个人。因为祢一直爱着她。奉主耶稣基督的名祷告，阿们。', captionAt: 3, captionDuration: 26.175,
     audio: { music: null, volume: 1, effects: [
@@ -26,6 +26,6 @@ export default [
       { at: 30.875, speaker: '女孩', text: '你为什么要为我祷告？我们又不认识。', note: '' },
       { at: 37.12, speaker: '男孩', text: '因为耶稣爱你。', note: '' },
       { at: 41.104, speaker: '女孩', text: '耶稣……爱我？', note: '' },
-      { at: 47.539, speaker: '男孩', text: '其实，我也曾经历过很难熬的日子。', note: '' }
+      { at: 47.539, speaker: '男孩', text: '其实我也曾经……经历过很难熬的日子。', note: '' }
     ] }
 ];
