@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act9-ending-caption14';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act7-prayer-lines11';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
@@ -280,7 +280,7 @@ function frame() {
     if (caption) {
       const pages = scene.captionPages;
       const pageIndex = pages?.length ? pages.reduce((current, page, index) => time >= page.at ? index : current, -1) : -1;
-      const captionShow = pages?.length ? pageIndex >= 0
+      const captionShow = pages?.length ? pageIndex >= 0 && (scene.captionEndAt == null || time < scene.captionEndAt)
         : time >= scene.captionAt && (!scene.captionDuration || time < scene.captionAt + scene.captionDuration);
       if (pages?.length && pageIndex >= 0 && view.captionPageIndex !== pageIndex) {
         caption.classList.remove('visible');
