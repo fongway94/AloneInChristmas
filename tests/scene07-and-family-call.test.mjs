@@ -32,6 +32,8 @@ assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).sli
 ], 'the late Act Seven conversation, including the boy’s final line, follows the recorded cues');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
 assert.ok(actEight.description.startsWith('旁白：原来，他曾经历痛苦、失落'), 'Act Eight scene notes use the revised narration wording');
+assert.equal(actEight.audio.effects[0].src, 'assets/audio/testimony-revised.mp3', 'Act Eight plays the corrected narration recording');
+assert.ok(existsSync(actEight.audio.effects[0].src), 'the corrected Act Eight narration recording is present');
 assert.match(actEight.cue, /旁白以「原来，他曾经历痛苦」开头/);
 assert.deepEqual(actEight.dialogues.map(line => line.at), [18, 24.5, 30.5, 35.5, 53.504, 58, 61.5, 63.5], 'Act Eight subtitles follow both recorded speech clips in order');
 assert.equal(actEight.dialogues[0].text, '我以前也以为，只有我自己这么痛苦。', 'Act Eight adds 我自己 to the testimony line');
