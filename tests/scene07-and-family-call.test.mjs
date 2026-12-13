@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { scenes } from '../scenes/index.js';
 
 const bench = scenes.find(scene => scene.id === 'bench-meeting');
@@ -11,7 +11,7 @@ assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328], 'both
 assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
 assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
 assert.equal(bench.dialogues[2].displayAt, 18.328, 'the prayer request stays in the bench scene with the male2 recording');
-assert.equal(bench.dialogues[2].text, '虽然我不知道你经历了什么，但如果你愿意的话，我可以为你祷告吗？');
+assert.equal(bench.dialogues[2].text, '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？');
 const prayer = scenes.find(scene => scene.id === 'prayer');
 const prayerLines = prayer.dialogues.filter(line => line.speaker === '男孩' && line.displayAt != null);
 assert.deepEqual(prayerLines.map(line => [line.displayAt, line.text]), [
@@ -37,6 +37,9 @@ assert.equal(actEight.dialogues.at(-1).text, '因为耶稣爱你。', 'Act Eight
 assert.equal(actEight.dialogues.at(-1).displayUntil, 65.152, 'the final encouragement ends with the male7 recording');
 assert.equal(actEight.caption, '你看着笑容的背后，也许藏着一段不为人知的故事。');
 assert.equal(actEight.captionDuration, 8.472, 'the story caption fades out at 52 seconds');
+const script = readFileSync('SCRIPT.md', 'utf8');
+assert.match(script, /虽然我不知道你经历了什么，但是如果你愿意的话/);
+assert.match(script, /旁白预录：原来，他曾经历痛苦、失落/);
 const male2 = bench.audio.effects[1];
 assert.ok(18.328 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends');
 

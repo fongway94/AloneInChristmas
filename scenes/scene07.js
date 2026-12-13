@@ -9,7 +9,7 @@ export default [
     dialogues: [
       { at: 4, displayAt: 12, speaker: '男孩', text: '你还好吗？', note: '轻声' },
       { at: 8, displayAt: 17, speaker: '女孩', text: '（没有回答，只是轻轻摇头，眼泪慢慢流下）', note: '' },
-      { at: 18.328, displayAt: 18.328, speaker: '男孩', text: '虽然我不知道你经历了什么，但如果你愿意的话，我可以为你祷告吗？', note: '' }
+      { at: 18.328, displayAt: 18.328, speaker: '男孩', text: '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？', note: '' }
     ] },
   { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 56, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24,
     audio: { music: null, volume: 1, effects: [
