@@ -27,7 +27,7 @@ export default [
       { at: 10, speaker: '悠兒', text: '他们……好像都不需要我了。', note: '看着照片，轻声' }
     ] },
   { ...base, id: 'no-one-to-talk', type: 'room', title: '没人可以说话', subtitle: '黑屏字幕', duration: 10, background: '',
-    caption: '想找个人说话，却不知道可以找谁。',
+    caption: '想找个人说话，却不知道自己可以找谁。',
     captionAt: 2,
     fadeAt: 7,
     fadeDuration: 3,
