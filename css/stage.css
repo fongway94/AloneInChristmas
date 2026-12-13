@@ -60,6 +60,26 @@
 .d-speaker small{font-size:.65em;color:#ffd9a0;font-weight:500}
 .d-text{font-size:3.2cqh;line-height:1.45;font-weight:600;margin-top:.3cqh;text-shadow:0 .2cqh 1.5cqh #000,0 .3cqh 3cqh #000}
 @media(max-width:800px){.d-text{font-size:2.6cqh}.d-speaker{font-size:2cqh}}
+/* A small, low-contrast foreground procession gives the busy street gentle walking motion. */
+.crowd-walkers{position:absolute;z-index:3;inset:0;overflow:hidden;pointer-events:none;opacity:var(--entrance)}
+.crowd-walker{position:absolute;left:0;bottom:var(--walker-ground);width:var(--walker-width);aspect-ratio:100/220;opacity:var(--walker-opacity);filter:drop-shadow(0 .35cqh .5cqh #1715128c);animation:crowd-cross var(--walker-duration) linear var(--walker-delay) infinite;will-change:transform}
+.crowd-walker.reverse{animation-name:crowd-cross-reverse}
+.crowd-walker svg{display:block;width:100%;height:100%;overflow:visible}
+.walker-body{transform-origin:50% 75%;animation:walker-bob .48s ease-in-out infinite alternate}
+.walker-head{fill:#bb8c6d;stroke:#382c27;stroke-width:2}
+.walker-coat{fill:var(--walker-coat)}
+.walker-arm,.walker-leg{fill:none;stroke:#302b28;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.walker-leg{stroke-width:12}
+.walker-scarf{fill:#d4b476}
+.arm-left,.leg-right{transform-box:fill-box;transform-origin:center 12%;animation:walker-swing .48s ease-in-out infinite alternate}
+.arm-right,.leg-left{transform-box:fill-box;transform-origin:center 12%;animation:walker-swing .48s ease-in-out infinite alternate-reverse}
+@keyframes crowd-cross{from{transform:translateX(-14cqw)}to{transform:translateX(114cqw)}}
+@keyframes crowd-cross-reverse{from{transform:translateX(114cqw) scaleX(-1)}to{transform:translateX(-14cqw) scaleX(-1)}}
+@keyframes walker-swing{from{rotate:-19deg}to{rotate:19deg}}
+@keyframes walker-bob{from{translate:0 0}to{translate:0 -.45cqh}}
+.scene-layer.paused .crowd-walker{animation-play-state:paused}
+.scene-layer.paused .walker-body,.scene-layer.paused .walker-arm,.scene-layer.paused .walker-leg{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.crowd-walker{animation:none;transform:translateX(35cqw)}.walker-body,.walker-arm,.walker-leg{animation:none!important}}
 /* 序幕为纯黑画面，只保留字幕和配音。 */
 .scene-opening .environment,.scene-opening .warm-glow,.scene-opening .atmosphere,.scene-opening .motion-canvas{display:none}
 .scene-opening .scene-caption{white-space:pre-line;font-size:5.2cqh;line-height:1.65;font-weight:500;letter-spacing:.025em}

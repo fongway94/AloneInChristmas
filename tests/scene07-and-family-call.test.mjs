@@ -8,6 +8,12 @@ assert.equal(bench.audio.music.at, 0, 'Scene 7 background music fades in immedia
 assert.equal(bench.audio.music.fadeIn, 3, 'Scene 7 music fades in gently');
 assert.ok(bench.audio.ambience.every(track => track.at === 5), 'Scene 7 ambience still waits five seconds');
 assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328], 'both voice cues shift by five seconds');
+assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
+assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
+const prayer = scenes.find(scene => scene.id === 'prayer');
+assert.equal(prayer.dialogues[0].displayAt, 3, 'the prayer request subtitle starts with its recording');
+const actEight = scenes.find(scene => scene.id === 'testimony-talk');
+assert.ok([...bench.dialogues, ...prayer.dialogues, ...actEight.dialogues].every(line => ['男孩', '女孩'].includes(line.speaker)), 'Act Seven and Eight subtitles use role labels, not character names');
 const male2 = bench.audio.effects[1];
 assert.ok(18.328 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends');
 

@@ -21,9 +21,9 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=scene2-zoom-hold1/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=scene2-zoom-hold1/, 'deploy updated projector styles');
-assert.match(operatorHtml, /operatorController\.js\?v=prelude-phone-smooth1/, 'deploy updated operator audio replay behavior');
+assert.match(index, /stageDisplay\.js\?v=act6-crowd-motion2/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=act6-crowd-motion2/, 'deploy updated projector styles');
+assert.match(operatorHtml, /operatorController\.js\?v=act6-crowd-motion2/, 'deploy updated operator audio replay behavior');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
@@ -31,6 +31,15 @@ assert.doesNotMatch(stage, /typingCtx/, 'typing no longer creates an independent
 assert.match(styles, /\.phone\.message-focus\{transform:scale\(1\.055\)\}/, 'phone gets a restrained zoom-in while messages arrive');
 assert.match(stage, /phone\.classList\.toggle\('chat-focus', scene\.type === 'chat' && focusActive\)/, 'WhatsApp messages share the strong reading focus');
 assert.match(stage, /phone\.classList\.toggle\('notification-focus', scene\.type === 'phone' && focusActive\)/, 'work notifications share the strong reading focus');
+assert.match(stage, /\['bench-meeting', 'prayer', 'testimony-talk'\]\.includes\(scene\.id\)/, 'Acts Seven and Eight create on-stage dialogue subtitles');
+assert.match(stage, /if \(scene\.dialogues\?\.length\)[\s\S]*?hasSpokenLines[\s\S]*?dialogue\.append\(speaker, text\)/, 'dialogue subtitles are only created for scenes with spoken lines');
+assert.match(stage, /const dialogueItems = \(scene\.dialogues \|\| \[\]\)\.slice\(\)\.sort/, 'subtitle overlays include spoken dialogue and visible character responses in time order');
+assert.match(stage, /displayAt \?\? dialogueItems\[i\]\.at/, 'dialogue subtitles follow their corresponding display or recording cue');
+assert.match(stage, /scene\.id === 'crowd-scene'\) layer\.append\(createCrowdWalkers\(\)\)/, 'the Act Six street gets a dedicated moving-pedestrian overlay');
+assert.match(stage, /className = `crowd-walker/, 'walking pedestrians are built as separate moving figures');
+assert.match(styles, /@keyframes crowd-cross[\s\S]*?@keyframes walker-swing/, 'street pedestrians cross the scene with an animated walking gait');
+assert.match(styles, /scene-layer\.paused \.crowd-walker\{animation-play-state:paused\}/, 'pedestrian animation pauses with the show');
+assert.match(styles, /prefers-reduced-motion:reduce\)\{\.crowd-walker\{animation:none/, 'pedestrian animation respects reduced-motion preferences');
 assert.match(styles, /\.phone\.typing-focus,\.phone\.chat-focus,\.phone\.notification-focus\{transform:scale\(2\.15\)\}/, 'typing and incoming phone messages use the much larger phone zoom');
 assert.match(styles, /\.phone\.vibrate \.phone-edge\{animation:shake/, 'message vibration shakes the phone shell without overriding the phone zoom transform');
 assert.doesNotMatch(styles, /\.phone\.vibrate\{animation:shake/, 'the phone root never runs a transform animation that can cancel its zoom');

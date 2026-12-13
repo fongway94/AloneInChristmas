@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { scenes } from '../scenes/index.js';
 
 const crowd = scenes.find(scene => scene.id === 'crowd-scene');
 assert.ok(crowd.caption.endsWith('仍然觉得自己孤独。'), 'Act Six caption ends with 孤独');
 assert.ok(crowd.dialogues.at(-1).text.endsWith('也可以这么孤独。'), 'Act Six final spoken line uses the same wording');
+assert.equal(crowd.background, 'assets/images/penang-festive-crowd-local.png', 'Act Six uses the lively pedestrian street background');
+assert.ok(existsSync(crowd.background), 'the crowded street background is bundled');
 const testimony = scenes.find(scene => scene.id === 'testimony-talk');
 assert.ok(testimony.caption.startsWith('你看着的笑容背后'), 'Act Eight uses 你看着');
 const ending = scenes.find(scene => scene.id === 'ending');
