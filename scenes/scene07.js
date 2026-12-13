@@ -22,6 +22,10 @@ export default [
     cue: '录音顺序：male3从3秒开始；结束3秒后female1；结束2秒后male4；结束2秒后female2；结束3秒后male5。所有预录对白结束、演员表演完成后再推进。',
     dialogues: [
       { at: 4, displayAt: 3, speaker: '男孩', text: '虽然我不知道你经历了什么，但如果你愿意，我可以为你祷告吗？', note: '征求同意' },
-      { at: 10, speaker: '女孩', text: '（惊讶地看着他，犹豫片刻后，轻轻点头）', note: '' }
+      { at: 10, speaker: '女孩', text: '（惊讶地看着他，犹豫片刻后，轻轻点头）', note: '' },
+      { at: 30.875, speaker: '女孩', text: '你为什么要为我祷告？我们又不认识。', note: '' },
+      { at: 37.12, speaker: '男孩', text: '因为耶稣爱你。', note: '' },
+      { at: 41.104, speaker: '女孩', text: '耶稣……爱我？', note: '' },
+      { at: 47.539, speaker: '男孩', text: '其实，我也曾经历过很难熬的日子。', note: '' }
     ] }
 ];

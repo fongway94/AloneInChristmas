@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act6-crowd-motion2';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act6-crowd-motion4';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
@@ -31,7 +31,7 @@ function fitFinalCaption(caption) {
 }
 function sceneImageSources(scene) {
   if (!scene) return [];
-  return [scene.background, scene.overlayBackground, ...(scene.posts || []).map(post => post.photo)].filter(Boolean);
+  return [scene.background, scene.overlayBackground, ...(scene.crowdFrames || []), ...(scene.posts || []).map(post => post.photo)].filter(Boolean);
 }
 // 短音效及人声体积小，可全部提前解码；长音乐/环境音只预载前两幕，其余在空闲时分批预载，避免一次解码太多占用手机内存
 if (!preview) {
@@ -103,30 +103,19 @@ function verticalCenterWithin(element, ancestor) {
   return Math.max(0, Math.min(100, localRatio * 100));
 }
 
-function createCrowdWalkers() {
+function createCrowdSlideshow(scene) {
   const overlay = document.createElement('div');
-  overlay.className = 'crowd-walkers';
+  overlay.className = 'crowd-slideshow';
   overlay.setAttribute('aria-hidden', 'true');
-  const walkers = [
-    { className: 'walker-left', direction: '', coat: '#8d4037', width: '6.1cqw', ground: '1%', duration: '19s', delay: '-10s', opacity: '.74' },
-    { className: 'walker-mid', direction: 'reverse', coat: '#536d68', width: '5.2cqw', ground: '3%', duration: '22s', delay: '-16s', opacity: '.59' },
-    { className: 'walker-right', direction: '', coat: '#b1814c', width: '7cqw', ground: '0%', duration: '17s', delay: '-5s', opacity: '.78' },
-    { className: 'walker-far', direction: 'reverse', coat: '#695d75', width: '4.4cqw', ground: '7%', duration: '24s', delay: '-20s', opacity: '.48' },
-    { className: 'walker-center', direction: '', coat: '#657d92', width: '5.6cqw', ground: '2%', duration: '21s', delay: '-13s', opacity: '.66' }
-  ];
-  for (const item of walkers) {
-    const walker = document.createElement('div');
-    walker.className = `crowd-walker ${item.className}${item.direction ? ` ${item.direction}` : ''}`;
-    walker.style.setProperty('--walker-coat', item.coat);
-    walker.style.setProperty('--walker-width', item.width);
-    walker.style.setProperty('--walker-ground', item.ground);
-    walker.style.setProperty('--walker-duration', item.duration);
-    walker.style.setProperty('--walker-delay', item.delay);
-    walker.style.setProperty('--walker-opacity', item.opacity);
-    walker.innerHTML = '<svg viewBox="0 0 100 220" focusable="false"><g class="walker-body"><circle class="walker-head" cx="50" cy="27" r="13"/><path class="walker-coat" d="M39 44 Q50 39 61 44 L68 111 Q50 121 32 111 Z"/><path class="walker-arm arm-left" d="M38 52 Q27 72 34 99"/><path class="walker-arm arm-right" d="M62 52 Q74 71 67 99"/><path class="walker-leg leg-left" d="M42 112 L39 164 L31 211"/><path class="walker-leg leg-right" d="M58 112 L61 164 L70 211"/><path class="walker-scarf" d="M42 46 Q51 52 60 45 L57 58 Q49 61 43 55 Z"/></g></svg>';
-    overlay.append(walker);
-  }
-  return overlay;
+  const slides = scene.crowdFrames.map((background, index) => {
+    const slide = document.createElement('div');
+    slide.className = 'crowd-slide';
+    slide.style.backgroundImage = `url("${background}")`;
+    slide.style.opacity = index === 0 ? '1' : '0';
+    overlay.append(slide);
+    return slide;
+  });
+  return { overlay, slides, interval: scene.crowdFrameInterval || 9, fade: scene.crowdCrossfade || 1.4 };
 }
 
 function build(scene) {
@@ -142,7 +131,8 @@ function build(scene) {
   const haze = document.createElement('div'); haze.className = 'atmosphere'; layer.append(haze);
   const motionCanvas = document.createElement('canvas'); motionCanvas.className = 'motion-canvas'; motionCanvas.setAttribute('aria-hidden', 'true'); layer.append(motionCanvas);
   const motion = createAtmosphere(motionCanvas, scene.motion);
-  if (scene.id === 'crowd-scene') layer.append(createCrowdWalkers());
+  const crowdSlideshow = scene.crowdFrames?.length ? createCrowdSlideshow(scene) : null;
+  if (crowdSlideshow) layer.append(crowdSlideshow.overlay);
   const phoneFocus = phoneFocusIntervals(scene);
   let phone = null; const cards = [];
   if (['phone', 'social', 'draft', 'chat', 'call'].includes(scene.type)) {
@@ -252,7 +242,7 @@ function build(scene) {
 
   root.append(layer);
   if (scene.id === 'ending') fitFinalCaption(caption);
-  return { layer, phone, cards, caption, dialogue, dialogueIndex: -1, readable, motion, lightReveal, phoneFocus, motionFrame: null, captionPageIndex: scene.captionPages?.length ? 0 : null };
+  return { layer, phone, cards, caption, dialogue, dialogueIndex: -1, readable, motion, lightReveal, phoneFocus, crowdSlideshow, motionFrame: null, captionPageIndex: scene.captionPages?.length ? 0 : null };
 }
 manager.subscribe(value => {
   state = value;
@@ -302,8 +292,19 @@ function frame() {
       }
       caption.classList.toggle('visible', captionShow);
     }
+    if (view.crowdSlideshow) {
+      const { slides, interval, fade } = view.crowdSlideshow;
+      const step = Math.floor(time / interval), current = step % slides.length;
+      const previous = (current + slides.length - 1) % slides.length;
+      const progress = step === 0 ? 0 : Math.min(1, (time % interval) / fade);
+      slides.forEach((slide, index) => {
+        const opacity = step === 0 ? Number(index === 0)
+          : index === previous ? 1 - progress : index === current ? progress : 0;
+        slide.style.opacity = String(opacity);
+      });
+    }
     if (view.dialogue) {
-      const dialogueItems = (scene.dialogues || []).slice().sort((a, b) =>
+      const dialogueItems = (scene.dialogues || []).filter(item => !/^[（(]/.test(item.text.trim())).slice().sort((a, b) =>
         (a.displayAt ?? a.at) - (b.displayAt ?? b.at));
       let index = -1;
       for (let i = 0; i < dialogueItems.length; i++) {

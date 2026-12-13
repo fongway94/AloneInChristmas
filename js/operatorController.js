@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=act6-crowd-motion2';
+import { SceneManager, scenes, elapsed, sceneAudioLevels, gainToSliderPercent, MAX_SCENE_VOICE_GAIN, MAX_SCENE_VOICE_PERCENT } from './sceneManager.js?v=act6-crowd-motion4';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
 import { playTypingClick } from './typingSound.js?v=audio-reliability1';
