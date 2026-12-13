@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=prelude-phone-smooth1';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act6-crowd-motion2';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
@@ -103,6 +103,32 @@ function verticalCenterWithin(element, ancestor) {
   return Math.max(0, Math.min(100, localRatio * 100));
 }
 
+function createCrowdWalkers() {
+  const overlay = document.createElement('div');
+  overlay.className = 'crowd-walkers';
+  overlay.setAttribute('aria-hidden', 'true');
+  const walkers = [
+    { className: 'walker-left', direction: '', coat: '#8d4037', width: '6.1cqw', ground: '1%', duration: '19s', delay: '-10s', opacity: '.74' },
+    { className: 'walker-mid', direction: 'reverse', coat: '#536d68', width: '5.2cqw', ground: '3%', duration: '22s', delay: '-16s', opacity: '.59' },
+    { className: 'walker-right', direction: '', coat: '#b1814c', width: '7cqw', ground: '0%', duration: '17s', delay: '-5s', opacity: '.78' },
+    { className: 'walker-far', direction: 'reverse', coat: '#695d75', width: '4.4cqw', ground: '7%', duration: '24s', delay: '-20s', opacity: '.48' },
+    { className: 'walker-center', direction: '', coat: '#657d92', width: '5.6cqw', ground: '2%', duration: '21s', delay: '-13s', opacity: '.66' }
+  ];
+  for (const item of walkers) {
+    const walker = document.createElement('div');
+    walker.className = `crowd-walker ${item.className}${item.direction ? ` ${item.direction}` : ''}`;
+    walker.style.setProperty('--walker-coat', item.coat);
+    walker.style.setProperty('--walker-width', item.width);
+    walker.style.setProperty('--walker-ground', item.ground);
+    walker.style.setProperty('--walker-duration', item.duration);
+    walker.style.setProperty('--walker-delay', item.delay);
+    walker.style.setProperty('--walker-opacity', item.opacity);
+    walker.innerHTML = '<svg viewBox="0 0 100 220" focusable="false"><g class="walker-body"><circle class="walker-head" cx="50" cy="27" r="13"/><path class="walker-coat" d="M39 44 Q50 39 61 44 L68 111 Q50 121 32 111 Z"/><path class="walker-arm arm-left" d="M38 52 Q27 72 34 99"/><path class="walker-arm arm-right" d="M62 52 Q74 71 67 99"/><path class="walker-leg leg-left" d="M42 112 L39 164 L31 211"/><path class="walker-leg leg-right" d="M58 112 L61 164 L70 211"/><path class="walker-scarf" d="M42 46 Q51 52 60 45 L57 58 Q49 61 43 55 Z"/></g></svg>';
+    overlay.append(walker);
+  }
+  return overlay;
+}
+
 function build(scene) {
   const previous = root.querySelector('.scene-layer:not(.leaving)');
   if (previous) { previous.classList.add('leaving'); setTimeout(() => previous.remove(), 1500); }
@@ -116,6 +142,7 @@ function build(scene) {
   const haze = document.createElement('div'); haze.className = 'atmosphere'; layer.append(haze);
   const motionCanvas = document.createElement('canvas'); motionCanvas.className = 'motion-canvas'; motionCanvas.setAttribute('aria-hidden', 'true'); layer.append(motionCanvas);
   const motion = createAtmosphere(motionCanvas, scene.motion);
+  if (scene.id === 'crowd-scene') layer.append(createCrowdWalkers());
   const phoneFocus = phoneFocusIntervals(scene);
   let phone = null; const cards = [];
   if (['phone', 'social', 'draft', 'chat', 'call'].includes(scene.type)) {
@@ -211,11 +238,21 @@ function build(scene) {
   }
   let caption = null;
   if (scene.caption) { caption = document.createElement('div'); caption.className = 'scene-caption'; caption.classList.toggle('short', Array.from(scene.caption).length <= 12); caption.classList.toggle('final-caption', scene.id === 'ending'); caption.textContent = scene.captionPages?.[0]?.text || scene.caption; layer.append(caption); }
+  let dialogue = null;
+  if (scene.dialogues?.length) {
+    const hasSpokenLines = scene.dialogues.some(item => !/^[（(]/.test(item.text.trim()));
+    if (hasSpokenLines && ['bench-meeting', 'prayer', 'testimony-talk'].includes(scene.id)) {
+      dialogue = document.createElement('div'); dialogue.className = 'scene-dialogue'; dialogue.setAttribute('aria-live', 'polite');
+      const speaker = document.createElement('div'); speaker.className = 'd-speaker';
+      const text = document.createElement('div'); text.className = 'd-text';
+      dialogue.append(speaker, text); layer.append(dialogue);
+    }
+  }
   const fade = document.createElement('div'); fade.className = 'blackout'; layer.append(fade);
 
   root.append(layer);
   if (scene.id === 'ending') fitFinalCaption(caption);
-  return { layer, phone, cards, caption, readable, motion, lightReveal, phoneFocus, motionFrame: null, captionPageIndex: scene.captionPages?.length ? 0 : null };
+  return { layer, phone, cards, caption, dialogue, dialogueIndex: -1, readable, motion, lightReveal, phoneFocus, motionFrame: null, captionPageIndex: scene.captionPages?.length ? 0 : null };
 }
 manager.subscribe(value => {
   state = value;
@@ -264,6 +301,28 @@ function frame() {
         view.captionPageIndex = pageIndex;
       }
       caption.classList.toggle('visible', captionShow);
+    }
+    if (view.dialogue) {
+      const dialogueItems = (scene.dialogues || []).slice().sort((a, b) =>
+        (a.displayAt ?? a.at) - (b.displayAt ?? b.at));
+      let index = -1;
+      for (let i = 0; i < dialogueItems.length; i++) {
+        if (time >= (dialogueItems[i].displayAt ?? dialogueItems[i].at)) index = i;
+        else break;
+      }
+      const item = index >= 0 ? dialogueItems[index] : null;
+      const start = item ? (item.displayAt ?? item.at) : 0;
+      const nextStart = index >= 0 && index + 1 < dialogueItems.length
+        ? (dialogueItems[index + 1].displayAt ?? dialogueItems[index + 1].at) : Infinity;
+      const showDialogue = !!item && time < Math.min(nextStart, start + 8, scene.duration);
+      if (index !== view.dialogueIndex) {
+        view.dialogue.classList.remove('visible');
+        view.dialogue.querySelector('.d-speaker').textContent = item?.speaker || '';
+        view.dialogue.querySelector('.d-text').textContent = item?.text || '';
+        void view.dialogue.offsetWidth;
+        view.dialogueIndex = index;
+      }
+      view.dialogue.classList.toggle('visible', showDialogue);
     }
 
     if (phone) {

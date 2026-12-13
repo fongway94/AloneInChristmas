@@ -7,8 +7,8 @@ export default [
     cue: '使用实体长椅，男孩先坐在一旁。背景音乐从场景0秒开始柔和渐入，街道环境在5秒后加入；场景开始12秒后播放male1，male1结束后等3秒播放male2。male2约28.2秒结束；等录音和演员表演完成后再推进。',
     audio: { music: null, volume: 1, effects: [voice('male1', 12), voice('male2', 18.328)] },
     dialogues: [
-      { at: 4, speaker: '👦 方炜', text: '你还好吗？', note: '轻声' },
-      { at: 8, speaker: '👧 悠兒', text: '（没有回答，只是轻轻摇头，眼泪慢慢流下）', note: '' }
+      { at: 4, displayAt: 12, speaker: '男孩', text: '你还好吗？', note: '轻声' },
+      { at: 8, displayAt: 17, speaker: '女孩', text: '（没有回答，只是轻轻摇头，眼泪慢慢流下）', note: '' }
     ] },
   { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 56, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24, caption: '即使在最孤独的时候，她也不是一个人。', captionAt: 8,
     audio: { music: null, volume: 1, effects: [
@@ -21,7 +21,7 @@ export default [
     description: '男孩询问是否可以为她祷告；女孩惊讶、犹豫，最后轻轻点头。男孩低头、双手合十，为女孩祷告。',
     cue: '录音顺序：male3从3秒开始；结束3秒后female1；结束2秒后male4；结束2秒后female2；结束3秒后male5。所有预录对白结束、演员表演完成后再推进。',
     dialogues: [
-      { at: 4, speaker: '👦 方炜', text: '虽然我不知道你经历了什么，但如果你愿意，我可以为你祷告吗？', note: '征求同意' },
-      { at: 10, speaker: '👧 悠兒', text: '（惊讶地看着他，犹豫片刻后，轻轻点头）', note: '' }
+      { at: 4, displayAt: 3, speaker: '男孩', text: '虽然我不知道你经历了什么，但如果你愿意，我可以为你祷告吗？', note: '征求同意' },
+      { at: 10, speaker: '女孩', text: '（惊讶地看着他，犹豫片刻后，轻轻点头）', note: '' }
     ] }
 ];
