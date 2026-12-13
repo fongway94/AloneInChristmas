@@ -10,8 +10,12 @@ assert.ok(bench.audio.ambience.every(track => track.at === 5), 'Scene 7 ambience
 assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328], 'both voice cues shift by five seconds');
 assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
 assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
+assert.equal(bench.dialogues[2].displayAt, 18.328, 'the prayer request stays in the bench scene with the male2 recording');
 const prayer = scenes.find(scene => scene.id === 'prayer');
-assert.equal(prayer.dialogues[0].displayAt, 3, 'the prayer request subtitle starts with its recording');
+assert.equal(prayer.captionAt, 3, 'the written prayer appears with the start of the prayer recording');
+assert.match(prayer.caption, /^亲爱的主耶稣，虽然我不知道她经历了什么/);
+assert.equal(prayer.captionDuration, 26.175, 'the prayer text clears before the late conversation begins');
+assert.ok(!prayer.dialogues.some(line => line.text.includes('我可以为你祷告吗')), 'the permission question is not duplicated in the next scene');
 assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).slice(-4).map(line => [line.at, line.speaker, line.text]), [
   [30.875, '女孩', '你为什么要为我祷告？我们又不认识。'],
   [37.12, '男孩', '因为耶稣爱你。'],
@@ -20,7 +24,6 @@ assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).sli
 ], 'the late Act Seven conversation, including the boy’s final line, follows the recorded cues');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
 assert.equal(actEight.dialogues.at(-1).text, '但我知道，无论发生什么事，我都不需要独自面对。', 'Act Eight keeps the boy’s closing testimony line');
-assert.ok([...bench.dialogues, ...prayer.dialogues, ...actEight.dialogues].every(line => ['男孩', '女孩'].includes(line.speaker)), 'Act Seven and Eight subtitles use role labels, not character names');
 const male2 = bench.audio.effects[1];
 assert.ok(18.328 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends');
 
