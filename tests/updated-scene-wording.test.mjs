@@ -10,7 +10,7 @@ assert.ok(existsSync(crowd.background), 'the crowded street background is bundle
 assert.equal(crowd.crowdFrames.length, 4, 'Act Six uses four distinct crowd stills for a changing street');
 assert.ok(crowd.crowdFrames.every(frame => existsSync(frame)), 'all Act Six crowd frames are bundled');
 const testimony = scenes.find(scene => scene.id === 'testimony-talk');
-assert.ok(testimony.caption.startsWith('你看着的笑容背后'), 'Act Eight uses 你看着');
+assert.ok(testimony.caption.startsWith('你看着笑容的背后'), 'Act Eight uses the corrected caption wording');
 const ending = scenes.find(scene => scene.id === 'ending');
 assert.equal(ending.caption, '这个圣诞节，也许你仍在经历一段黑暗的日子。\n\n但有一道光，从未离开你。\n\n「人要称他的名为以马内利。」\n\n以马内利，就是「神与我们同在」。《马太福音》1:23\n\n所以，即使你觉得孤单，但耶稣也一直都在。\n\n不要放弃，耶稣爱你！');
 

@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act8-testimony-sync9';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act8-male7-lines10';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
@@ -314,7 +314,8 @@ function frame() {
       const start = item ? (item.displayAt ?? item.at) : 0;
       const nextStart = index >= 0 && index + 1 < dialogueItems.length
         ? (dialogueItems[index + 1].displayAt ?? dialogueItems[index + 1].at) : Infinity;
-      const showDialogue = !!item && time < Math.min(nextStart, start + 8, scene.duration);
+      const dialogueEnd = item?.displayUntil ?? Math.min(nextStart, start + 8, scene.duration);
+      const showDialogue = !!item && time < dialogueEnd;
       if (index !== view.dialogueIndex) {
         view.dialogue.classList.remove('visible');
         view.dialogue.querySelector('.d-text').textContent = item?.text || '';

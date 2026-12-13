@@ -24,9 +24,12 @@ assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).sli
   [47.539, '男孩', '其实我也曾经……经历过很难熬的日子。']
 ], 'the late Act Seven conversation, including the boy’s final line, follows the recorded cues');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
-assert.deepEqual(actEight.dialogues.map(line => line.at), [18, 24.5, 30.5, 35.5], 'Act Eight testimony subtitles follow the length of the recorded speech instead of advancing too fast');
-assert.equal(actEight.dialogues[0].text, '我以前也以为……只有自己这么痛苦。', 'Act Eight begins the boy’s testimony with a pause');
-assert.equal(actEight.dialogues.at(-1).text, '但我知道，无论发生什么事，我都不需要独自面对。', 'Act Eight keeps the boy’s closing testimony line');
+assert.deepEqual(actEight.dialogues.map(line => line.at), [18, 24.5, 30.5, 35.5, 53.504, 58, 61.5, 63.5], 'Act Eight subtitles follow both recorded speech clips in order');
+assert.equal(actEight.dialogues[0].text, '我以前也以为，只有我自己这么痛苦。', 'Act Eight adds 我自己 to the testimony line');
+assert.equal(actEight.dialogues.at(-1).text, '因为耶稣爱你。', 'Act Eight shows the final encouragement');
+assert.equal(actEight.dialogues.at(-1).displayUntil, 65.152, 'the final encouragement ends with the male7 recording');
+assert.equal(actEight.caption, '你看着笑容的背后，也许藏着一段不为人知的故事。');
+assert.equal(actEight.captionDuration, 8.472, 'the story caption fades out at 52 seconds');
 const male2 = bench.audio.effects[1];
 assert.ok(18.328 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends');
 

@@ -21,9 +21,9 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=act8-testimony-sync9/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=act8-testimony-sync9/, 'deploy updated projector styles');
-assert.match(operatorHtml, /operatorController\.js\?v=act8-testimony-sync9/, 'deploy updated operator audio replay behavior');
+assert.match(index, /stageDisplay\.js\?v=act8-male7-lines10/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=act8-male7-lines10/, 'deploy updated projector styles');
+assert.match(operatorHtml, /operatorController\.js\?v=act8-male7-lines10/, 'deploy updated operator audio replay behavior');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
@@ -36,6 +36,7 @@ assert.match(stage, /if \(scene\.dialogues\?\.length\)[\s\S]*?hasSpokenLines[\s\
 assert.doesNotMatch(stage, /d-speaker|item\?\.speaker/, 'dialogue overlays do not show speaker labels');
 assert.match(stage, /const dialogueItems = \(scene\.dialogues \|\| \[\]\)\.filter\(item => !\/\^\[（\(\]\/\.test/, 'subtitle overlays omit silent stage directions');
 assert.match(stage, /displayAt \?\? dialogueItems\[i\]\.at/, 'dialogue subtitles follow their corresponding display or recording cue');
+assert.match(stage, /const dialogueEnd = item\?\.displayUntil \?\? Math\.min/, 'dialogue can end exactly with its voice recording');
 assert.match(stage, /scene\.crowdFrames\?\.length \? createCrowdSlideshow\(scene\)/, 'Act Six uses its timed crowd-image sequence');
 assert.match(stage, /\.\.\.\(scene\.crowdFrames \|\| \[\]\)/, 'all Act Six slideshow frames are preloaded before the scene starts');
 assert.match(stage, /const step = Math\.floor\(time \/ interval\)[\s\S]*?index === previous \? 1 - progress : index === current \? progress/, 'crowd stills crossfade in sequence using the show timeline');
