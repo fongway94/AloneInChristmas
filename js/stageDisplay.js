@@ -1,4 +1,4 @@
-import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act8-male7-lines10';
+import { SceneManager, scenes, elapsed, sceneAudioLevels } from './sceneManager.js?v=act9-ending-caption14';
 import { createAudioManager } from './createAudioManager.js?v=prelude-phone-smooth1';
 import { createAtmosphere } from './atmosphere.js';
 import { notificationClock, socialPosition, phoneFocusIntervals, phoneFocusActive, draftTextLength } from './phoneTimeline.js?v=prelude-phone-smooth1';
@@ -22,10 +22,10 @@ function fitFinalCaption(caption) {
   const stage = document.getElementById('stage');
   if (!stage?.clientHeight || !caption.clientHeight) return;
   const step = .2;
-  let size = 12.5;
+  let size = 14.5;
   caption.style.setProperty('font-size', `${size}cqh`, 'important');
-  while (size > 8.2 && caption.scrollHeight > caption.clientHeight + 1) {
-    size = Math.max(8.2, Math.round((size - step) * 10) / 10);
+  while (size > 9.5 && caption.scrollHeight > caption.clientHeight + 1) {
+    size = Math.max(9.5, Math.round((size - step) * 10) / 10);
     caption.style.setProperty('font-size', `${size}cqh`, 'important');
   }
 }
