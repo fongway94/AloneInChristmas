@@ -11,9 +11,9 @@ export default [
       { src: 'Music/male7.mp4', at: 53.504, volume: 1, kind: 'voice' }
     ] },
     dialogues: [
-      { at: 3, speaker: '男孩', text: '我以前也以为，只有自己这么痛苦。', note: '' },
-      { at: 7, speaker: '男孩', text: '后来才发现，原来每个人都有不容易的时候。', note: '' },
-      { at: 11, speaker: '男孩', text: '相信耶稣，不代表人生从此没有困难。', note: '' },
-      { at: 15, speaker: '男孩', text: '但我知道，无论发生什么事，我都不需要独自面对。', note: '' }
+      { at: 18, speaker: '男孩', text: '我以前也以为……只有自己这么痛苦。', note: '' },
+      { at: 22, speaker: '男孩', text: '后来才发现，原来每个人都有不容易的时候。', note: '' },
+      { at: 26, speaker: '男孩', text: '相信耶稣，不代表人生从此没有困难。', note: '' },
+      { at: 30, speaker: '男孩', text: '但我知道，无论发生什么事，我都不需要独自面对。', note: '' }
     ] }
 ];
