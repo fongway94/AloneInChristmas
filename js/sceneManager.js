@@ -1,4 +1,4 @@
-import { scenes } from '../scenes/index.js?v=act7-prayer-bottom-sentences13';
+import { scenes } from '../scenes/index.js?v=act1-wording-self-reference14';
 export { scenes };
 const KEY = 'alone-in-christmas-state-v6';
 const CHANNEL = 'alone-in-christmas-v6';
