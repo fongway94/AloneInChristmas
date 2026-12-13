@@ -21,9 +21,9 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=act7-act8-script-wording15/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=act7-act8-script-wording15/, 'deploy updated projector styles');
-assert.match(operatorHtml, /operatorController\.js\?v=act7-act8-script-wording15/, 'deploy updated operator audio replay behavior');
+assert.match(index, /stageDisplay\.js\?v=act8-narration-in-scene16/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=act8-narration-in-scene16/, 'deploy updated projector styles');
+assert.match(operatorHtml, /operatorController\.js\?v=act8-narration-in-scene16/, 'deploy updated operator audio replay behavior');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');

@@ -2,8 +2,8 @@ const bench = 'assets/images/penang-bench-hope-local.png';
 const base = { act: '第八幕：笑容背后的故事', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
   { ...base, id: 'testimony-talk', type: 'room', title: '不必独自面对', subtitle: '男孩的分享', duration: 70, background: bench, overlayBackground: 'assets/images/penang-memory.png', lightAt: 2, lightDuration: 4, warmth: .38, caption: '你看着笑容的背后，也许藏着一段不为人知的故事。', captionAt: 43.528, captionDuration: 8.472,
-    description: '男孩分享自己的生命见证：每个人都有不容易的时候；相信耶稣不代表没有困难，但不需要独自面对。女孩安静聆听。背景显示他过去经历困境的画面。',
-    cue: 'PPT 配合呈现男孩过去困境画面。testimony.mp3在2秒开始、约17.1秒结束；19秒播放male6。字幕按男孩说话节奏于18、24.5、30.5、35.5秒依序切换。male6结束后播放「你看见的笑容……」录音（8th scene Recording.mp4），对应字幕于43.528秒出现并在52秒淡出；male7于53.504秒开始，其四句鼓励对白字幕依序对应录音节奏。所有录音结束后再推进。',
+    description: '旁白：原来，他曾经历痛苦、失落，也曾觉得自己无法再坚持下去；但在最无助的时候，他认识了耶稣，并透过信仰与身边人的陪伴，重新找到面对生活的力量。女孩安静聆听。背景显示他过去经历困境的画面。',
+    cue: 'PPT 配合呈现他过去困境画面。旁白以「原来，他曾经历痛苦」开头；testimony.mp3在2秒开始、约17.1秒结束；19秒播放male6。字幕按说话节奏于18、24.5、30.5、35.5秒依序切换。male6结束后播放「你看见的笑容……」录音（8th scene Recording.mp4），对应字幕于43.528秒出现并在52秒淡出；male7于53.504秒开始，其四句鼓励对白字幕依序对应录音节奏。所有录音结束后再推进。',
     audio: { music: null, volume: 1, effects: [
       { src: 'assets/audio/testimony.mp3', at: 2, end: 17.1, volume: 1 },
       { src: 'Music/male6.mp4', at: 19, volume: 1, kind: 'voice' },
