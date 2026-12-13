@@ -21,9 +21,9 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=act9-ending-caption14/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=act9-ending-caption14/, 'deploy updated projector styles');
-assert.match(operatorHtml, /operatorController\.js\?v=act9-ending-caption14/, 'deploy updated operator audio replay behavior');
+assert.match(index, /stageDisplay\.js\?v=act7-prayer-lines11/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=act7-prayer-lines11/, 'deploy updated projector styles');
+assert.match(operatorHtml, /operatorController\.js\?v=act7-prayer-lines11/, 'deploy updated operator audio replay behavior');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
@@ -56,7 +56,8 @@ assert.match(styles, /scene-caption,\.scene-closing \.scene-caption\{font-size:1
 assert.match(styles, /scene-opening \.scene-caption\{font-size:7\.8cqh!important/, 'opening-scene wording is also enlarged');
 assert.match(stage, /caption\.classList\.toggle\('final-caption', scene\.id === 'ending'\)/, 'the longer ending text gets its own readable caption layout');
 assert.match(styles, /\.scene-caption\.final-caption\{font-size:14\.5cqh!important/, 'each ending excerpt uses the larger projector-caption size');
-assert.match(stage, /captionPages\?\.length[\s\S]*?caption\.textContent = pages\[pageIndex\]\.text[\s\S]*?fitFinalCaption\(caption\)/, 'the finale presents large excerpts one at a time and fits each complete excerpt');
+assert.match(stage, /captionPages\?\.length[\s\S]*?caption\.textContent = pages\[pageIndex\]\.text[\s\S]*?fitFinalCaption\(caption\)/, 'caption pages update on the shared timeline');
+assert.match(stage, /pageIndex >= 0 && \(scene\.captionEndAt == null \|\| time < scene\.captionEndAt\)/, 'caption pages can fade out at the recording end');
 assert.match(stage, /let size = 14\.5[\s\S]*?while \(size > 9\.5/, 'finale text starts larger and only steps down if an excerpt would overflow');
 assert.match(styles, /\.d-text\{max-width:90%;margin:.3cqh auto 0;font-size:10\.2cqh!important/, 'scene dialogue is enlarged for projection');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'phone zoom respects reduced-motion preferences');

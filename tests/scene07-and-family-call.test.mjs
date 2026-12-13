@@ -15,7 +15,9 @@ assert.equal(bench.dialogues[2].text, '虽然我不知道你经历了什么，�
 const prayer = scenes.find(scene => scene.id === 'prayer');
 assert.equal(prayer.captionAt, 3, 'the written prayer appears with the start of the prayer recording');
 assert.match(prayer.caption, /^亲爱的主耶稣，虽然我不知道她经历了什么/);
-assert.equal(prayer.captionDuration, 26.175, 'the prayer text clears before the late conversation begins');
+assert.deepEqual(prayer.captionPages.map(page => page.at), [3, 9.7, 14.1, 19.9, 22.5], 'the prayer is split into five timed sentences');
+assert.equal(prayer.captionPages.map(page => page.text).join('\n\n'), prayer.caption, 'the timed prayer sentences preserve the full prayer wording');
+assert.equal(prayer.captionEndAt, 27.875, 'the prayer text fades out at the end of male3 before the late conversation begins');
 assert.ok(!prayer.dialogues.some(line => line.text.includes('我可以为你祷告吗')), 'the permission question is not duplicated in the next scene');
 assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).slice(-4).map(line => [line.at, line.speaker, line.text]), [
   [30.875, '女孩', '你为什么要为我祷告？我们又不认识。'],
