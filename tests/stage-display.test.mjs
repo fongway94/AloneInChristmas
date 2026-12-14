@@ -21,9 +21,12 @@ assert.match(stage, /if \(!stageHadFocusOnPointerDown\)[\s\S]*?return;/, 'the fi
 assert.match(stage, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'stage arrow keys are handled in capture phase and prevent browser scrolling');
 assert.match(operator, /document\.addEventListener\('keydown',[\s\S]*?\}, true\)/, 'remote arrow keys are also caught by the operator window');
 assert.match(styles, /stage-readable-message\{font-size:5\.1cqh/, 'projected phone message has large lettering');
-assert.match(index, /stageDisplay\.js\?v=act8-narration-corrected17/, 'deploy updated stage module');
-assert.match(index, /stage\.css\?v=act8-narration-corrected17/, 'deploy updated projector styles');
-assert.match(operatorHtml, /operatorController\.js\?v=act8-narration-corrected17/, 'deploy updated operator audio replay behavior');
+assert.match(styles, /\.scene-dialogue\{left:5%;right:5%;top:50%;bottom:auto;transform:translateY\(calc\(-50% \+ 1cqh\)\)\}/, 'spoken dialogue overlays are centered in the stage');
+assert.match(styles, /\.scene-dialogue\.visible\{transform:translateY\(-50%\)\}/, 'visible dialogue remains vertically centered');
+assert.match(styles, /\.scene-caption,.scene-closing \.scene-caption\{[^}]*top:50%;bottom:auto/, 'captions are centered vertically across scenes');
+assert.match(index, /stageDisplay\.js\?v=stage-wording-center18/, 'deploy updated stage module');
+assert.match(index, /stage\.css\?v=stage-wording-center18/, 'deploy updated projector styles');
+assert.match(operatorHtml, /operatorController\.js\?v=stage-wording-center18/, 'deploy updated operator audio replay behavior');
 assert.match(stage, /phoneFocusActive\(view\.phoneFocus, time\)/, 'phone push-in follows the shared scene timeline');
 assert.match(stage, /playTypingClick\(audio, typingVolume\)/, 'stage typing ticks use the selected shared audio bus');
 assert.match(operator, /playTypingClick\(localAudio, typingVolume\)/, 'typing ticks also sound when operator output is selected');
