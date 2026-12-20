@@ -2,14 +2,19 @@ const bench = 'assets/images/penang-bench-local.png';
 const voice = (file, at) => ({ src: `Music/${file}.mp4`, at, volume: 1, kind: 'voice' });
 const base = { act: '第七幕：长椅上的祷告', transitionIn: 1.5, audio: { music: null, effects: [], volume: .7 } };
 export default [
-  { ...base, id: 'bench-meeting', type: 'room', title: '长椅上的相遇', subtitle: '你还好吗？', duration: 31, background: bench, warmth: .12,
-    description: '女孩看见长椅，走过去坐下，望着远方，没有留意旁边的男孩。男孩轻声问：「你还好吗？」女孩摇头、流泪；男孩没有追问，只是陪伴她。',
-    cue: '使用实体长椅，男孩先坐在一旁。背景音乐从场景0秒开始柔和渐入，街道环境在5秒后加入；场景开始12秒后播放male1，male1结束后等3秒播放male2。male2约28.2秒结束；等录音和演员表演完成后再推进。',
-    audio: { music: null, volume: 1, effects: [voice('male1', 12), voice('male2', 18.328)] },
+  { ...base, id: 'bench-meeting', type: 'room', title: '长椅上的相遇', subtitle: '你还好吗？', duration: 35.5, background: bench, warmth: .12,
+    description: '女孩看见长椅，走过去坐下，望着远方，没有留意旁边的男孩。男孩轻声问：「你还好吗？」女孩摇头、流泪；停顿后，男孩介绍自己是牧师，再询问是否可以为她祷告。',
+    cue: '使用实体长椅，男孩先坐在一旁。背景音乐从场景0秒开始柔和渐入，街道环境在5秒后加入；场景开始12秒后播放male1。male1于15.328秒结束，停顿3秒后于18.328秒播放「我是牧师.mp3」，播放增益设为0.56以匹配另外两段录音的响度；录音约3.87秒，结束后停顿约0.5秒，于22.698秒播放male2。male2约32.58秒结束；等录音和演员表演完成后再推进。',
+    audio: { music: null, volume: 1, effects: [
+      voice('male1', 12),
+      { src: 'Music/我是牧师.mp3', at: 18.328, volume: 1, playbackGain: .56, kind: 'voice' },
+      voice('male2', 22.698)
+    ] },
     dialogues: [
       { at: 4, displayAt: 12, speaker: '男孩', text: '你还好吗？', note: '轻声' },
       { at: 8, displayAt: 17, speaker: '女孩', text: '（没有回答，只是轻轻摇头，眼泪慢慢流下）', note: '' },
-      { at: 18.328, displayAt: 18.328, speaker: '男孩', text: '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？', note: '' }
+      { at: 18.328, displayAt: 18.328, displayUntil: 22.698, speaker: '男孩', text: '我是牧师。', note: '' },
+      { at: 22.698, displayAt: 22.698, speaker: '男孩', text: '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？', note: '' }
     ] },
   { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 56, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24,
     audio: { music: null, volume: 1, effects: [
