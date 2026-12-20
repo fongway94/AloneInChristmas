@@ -38,16 +38,52 @@ assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).sli
   [47.539, '男孩', '其实我也曾经……经历过很难熬的日子。']
 ], 'the late Act Seven conversation, including the boy’s final line, follows the recorded cues');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
-assert.ok(actEight.description.startsWith('旁白：原来，他曾经历痛苦、失落'), 'Act Eight scene notes use the revised narration wording');
+assert.match(actEight.description, /^旁白讲述男孩曾经历痛苦、失落/, 'Act Eight retains the revised narration wording');
 assert.equal(actEight.audio.effects[0].src, 'assets/audio/testimony-revised.mp3', 'Act Eight plays the corrected narration recording');
 assert.ok(existsSync(actEight.audio.effects[0].src), 'the corrected Act Eight narration recording is present');
 assert.match(actEight.cue, /旁白以「原来，他曾经历痛苦」开头/);
-assert.deepEqual(actEight.dialogues.map(line => line.at), [18, 24.5, 30.5, 35.5, 53.504, 58, 61.5, 63.5], 'Act Eight subtitles follow both recorded speech clips in order');
+assert.equal(actEight.duration, 147, 'the scene allows the prayer pairs and shifted encouragement to finish');
+assert.deepEqual(actEight.dialogues.slice(0, 4).map(line => line.at), [18, 24.5, 30.5, 35.5], 'the testimony subtitles retain their original cues');
 assert.equal(actEight.dialogues[0].text, '我以前也以为，只有我自己这么痛苦。', 'Act Eight adds 我自己 to the testimony line');
-assert.equal(actEight.dialogues.at(-1).text, '因为耶稣爱你。', 'Act Eight shows the final encouragement');
-assert.equal(actEight.dialogues.at(-1).displayUntil, 65.152, 'the final encouragement ends with the male7 recording');
 assert.equal(actEight.caption, '你看着笑容的背后，也许藏着一段不为人知的故事。');
 assert.equal(actEight.captionDuration, 8.472, 'the story caption fades out at 52 seconds');
+const invitation = actEight.audio.effects.find(track => track.src === 'Music/我相信耶稣可以帮助你.mp3');
+assert.equal(invitation.at, 52, 'the invitation recording follows the story caption');
+assert.ok(existsSync(invitation.src));
+assert.equal(actEight.dialogues[4].displayAt, 52);
+assert.equal(actEight.dialogues[4].displayUntil, 62.071);
+assert.equal(actEight.dialogues[4].text, '我相信耶稣可以帮助你，如果你愿意的话，我可以带领你一起做决志祷告。');
+const prayerPairs = [
+  ['亲爱的天父', '亲爱的天父，', 64.071, 66.5, 68.441],
+  ['感谢你在这个圣诞节', '感谢祢在这个圣诞节把耶稣赐给我们，', 68.691, 73.847, 78.86],
+  ['让我认识你的爱', '让我认识祢的爱；', 79.11, 82.381, 85.176],
+  ['我承认软弱和过犯', '我承认自己有软弱和过犯，我愿意悔改并敞开心门，', 85.426, 92.953, 100.782],
+  ['接受耶稣', '接受耶稣作我个人的救主和生命的主，', 101.032, 107.14, 112.324],
+  ['求你赦免我', '求祢赦免我、', 112.574, 115.251, 117.619],
+  ['带领我走未来的路', '带领我走未来的路，', 117.869, 121.092, 123.716],
+  ['阿们', '奉耶稣基督的名祷告，阿们。', 123.966, 128.497, 132.657]
+];
+assert.equal(prayerPairs[0][2] - actEight.dialogues[4].displayUntil, 2, 'leave two seconds between the invitation and the first prayer line');
+const prayerTracks = actEight.audio.effects.filter(track => track.src.endsWith(' - 牧师.mp3') || track.src.endsWith(' - 女孩.mp4'));
+assert.equal(prayerTracks.length, 16, 'the eight lines each have one pastor and one girl recording');
+for (let i = 0; i < prayerPairs.length; i++) {
+  const [stem, text, start, girlAt, end] = prayerPairs[i];
+  assert.equal(prayerTracks[i * 2].src, `Music/${stem} - 牧师.mp3`);
+  assert.equal(prayerTracks[i * 2 + 1].src, `Music/${stem} - 女孩.mp4`);
+  assert.ok(existsSync(prayerTracks[i * 2].src) && existsSync(prayerTracks[i * 2 + 1].src));
+  assert.equal(prayerTracks[i * 2].at, start, `pastor leads prayer line ${i + 1}`);
+  assert.equal(prayerTracks[i * 2 + 1].at, girlAt, `girl repeats prayer line ${i + 1} after the pastor`);
+  assert.equal(actEight.dialogues[5 + i].text, text);
+  assert.equal(actEight.dialogues[5 + i].displayAt, start);
+  assert.equal(actEight.dialogues[5 + i].displayUntil, end, 'each sentence stays visible through the girl’s repetition');
+}
+const male7 = actEight.audio.effects.at(-1);
+assert.equal(male7.src, 'Music/male7.mp4');
+assert.equal(male7.at, 132.657, 'male7 starts only after the final girl response');
+assert.equal(actEight.dialogues[13].at, male7.at);
+assert.deepEqual(actEight.dialogues.slice(13).map(line => line.at), [132.657, 137.153, 140.653, 142.653]);
+assert.equal(actEight.dialogues.at(-1).text, '因为耶稣爱你。', 'Act Eight retains the final encouragement');
+assert.equal(actEight.dialogues.at(-1).displayUntil, 144.305, 'the final encouragement ends with the male7 recording');
 const script = readFileSync('SCRIPT.md', 'utf8');
 assert.match(script, /虽然我不知道你经历了什么，但是如果你愿意的话/);
 assert.match(script, /旁白预录：原来，他曾经历痛苦、失落/);
