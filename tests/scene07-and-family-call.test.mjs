@@ -8,10 +8,11 @@ assert.equal(bench.audio.music.at, 0, 'Scene 7 background music fades in immedia
 assert.equal(bench.audio.music.fadeIn, 3, 'Scene 7 music fades in gently');
 assert.ok(bench.audio.ambience.every(track => track.at === 5), 'Scene 7 ambience still waits five seconds');
 assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328, 22.698], 'the pastor introduction recording plays between the two existing voice clips after the planned pause');
-assert.equal(bench.audio.effects[1].src, 'Music/我是牧师.mp3');
-assert.equal(bench.audio.effects[1].volume, 1, 'the pastor introduction keeps its original recording volume');
-assert.equal(bench.audio.effects[1].playbackGain, undefined, 'the pastor introduction receives no playback gain adjustment');
-assert.ok(existsSync(bench.audio.effects[1].src), 'the uploaded pastor introduction recording is present');
+assert.equal(bench.audio.effects[1].src, 'assets/audio/voice-matched/act7-pastor-intro.wav');
+assert.equal(bench.audio.effects[1].volume, 1, 'the processed pastor introduction plays with the project’s standard track level');
+assert.equal(bench.audio.effects[1].playbackGain, undefined, 'level matching is baked into a derivative, not a second playback gain');
+assert.ok(existsSync(bench.audio.effects[1].src), 'the level-matched pastor introduction is present');
+assert.ok(existsSync('Music/我是牧师.mp3'), 'the uploaded original pastor introduction remains untouched');
 assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
 assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
 assert.equal(bench.dialogues[2].displayAt, 18.328, 'the pastor introduction subtitle starts with its recording');
@@ -47,9 +48,10 @@ assert.deepEqual(actEight.dialogues.slice(0, 4).map(line => line.at), [18, 24.5,
 assert.equal(actEight.dialogues[0].text, '我以前也以为，只有我自己这么痛苦。', 'Act Eight adds 我自己 to the testimony line');
 assert.equal(actEight.caption, '你看着笑容的背后，也许藏着一段不为人知的故事。');
 assert.equal(actEight.captionDuration, 8.472, 'the story caption fades out at 52 seconds');
-const invitation = actEight.audio.effects.find(track => track.src === 'Music/我相信耶稣可以帮助你.mp3');
+const invitation = actEight.audio.effects.find(track => track.src === 'assets/audio/voice-matched/act8-invitation.wav');
 assert.equal(invitation.at, 52, 'the invitation recording follows the story caption');
 assert.ok(existsSync(invitation.src));
+assert.ok(existsSync('Music/我相信耶稣可以帮助你.mp3'), 'the uploaded invitation original remains untouched');
 assert.equal(actEight.dialogues[4].displayAt, 52);
 assert.equal(actEight.dialogues[4].displayUntil, 62.071);
 assert.equal(actEight.dialogues[4].text, '我相信耶稣可以帮助你，如果你愿意的话，我可以带领你一起做决志祷告。');
@@ -64,13 +66,15 @@ const prayerPairs = [
   ['阿们', '奉耶稣基督的名祷告，阿们。', 123.966, 128.497, 132.657]
 ];
 assert.equal(prayerPairs[0][2] - actEight.dialogues[4].displayUntil, 2, 'leave two seconds between the invitation and the first prayer line');
-const prayerTracks = actEight.audio.effects.filter(track => track.src.endsWith(' - 牧师.mp3') || track.src.endsWith(' - 女孩.mp4'));
+const prayerTracks = actEight.audio.effects.filter(track => track.src.includes('/act8-prayer-'));
 assert.equal(prayerTracks.length, 16, 'the eight lines each have one pastor and one girl recording');
 for (let i = 0; i < prayerPairs.length; i++) {
   const [stem, text, start, girlAt, end] = prayerPairs[i];
-  assert.equal(prayerTracks[i * 2].src, `Music/${stem} - 牧师.mp3`);
-  assert.equal(prayerTracks[i * 2 + 1].src, `Music/${stem} - 女孩.mp4`);
+  const pairId = String(i + 1).padStart(2, '0');
+  assert.equal(prayerTracks[i * 2].src, `assets/audio/voice-matched/act8-prayer-${pairId}-pastor.wav`);
+  assert.equal(prayerTracks[i * 2 + 1].src, `assets/audio/voice-matched/act8-prayer-${pairId}-girl.wav`);
   assert.ok(existsSync(prayerTracks[i * 2].src) && existsSync(prayerTracks[i * 2 + 1].src));
+  assert.ok(existsSync(`Music/${stem} - 牧师.mp3`) && existsSync(`Music/${stem} - 女孩.mp4`), 'unprocessed prayer originals remain available');
   assert.equal(prayerTracks[i * 2].at, start, `pastor leads prayer line ${i + 1}`);
   assert.equal(prayerTracks[i * 2 + 1].at, girlAt, `girl repeats prayer line ${i + 1} after the pastor`);
   assert.equal(actEight.dialogues[5 + i].text, text);

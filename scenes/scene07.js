@@ -4,10 +4,10 @@ const base = { act: '第七幕：长椅上的祷告', transitionIn: 1.5, audio: 
 export default [
   { ...base, id: 'bench-meeting', type: 'room', title: '长椅上的相遇', subtitle: '你还好吗？', duration: 35.5, background: bench, warmth: .12,
     description: '女孩看见长椅，走过去坐下，望着远方，没有留意旁边的男孩。男孩轻声问：「你还好吗？」女孩摇头、流泪；停顿后，男孩介绍自己：「我是 BMBCC 的林牧师」，再询问是否可以为她祷告。',
-    cue: '使用实体长椅，男孩先坐在一旁。背景音乐从场景0秒开始柔和渐入，街道环境在5秒后加入；场景开始12秒后播放male1。male1于15.328秒结束，停顿3秒后于18.328秒以原始音量播放「我是牧师.mp3」；录音约3.87秒，结束后停顿约0.5秒，于22.698秒播放male2。male2约32.58秒结束；等录音和演员表演完成后再推进。',
+    cue: '使用实体长椅，男孩先坐在一旁。背景音乐从场景0秒开始柔和渐入，街道环境在5秒后加入；场景开始12秒后播放male1。male1于15.328秒结束，停顿3秒后于18.328秒播放与male1响度匹配的牧师自我介绍录音；录音约3.87秒，结束后停顿约0.5秒，于22.698秒播放male2。male2约32.58秒结束；等录音和演员表演完成后再推进。',
     audio: { music: null, volume: 1, effects: [
       voice('male1', 12),
-      { src: 'Music/我是牧师.mp3', at: 18.328, volume: 1, kind: 'voice' },
+      { src: 'assets/audio/voice-matched/act7-pastor-intro.wav', at: 18.328, volume: 1, kind: 'voice' },
       voice('male2', 22.698)
     ] },
     dialogues: [
