@@ -6,7 +6,7 @@ These WAVs are processed playback copies. The uploaded source recordings under `
 
 - Reference: `Music/male1.mp4` (the “你还好吗？” line), measured at **−30.33 LUFS**.
 - All processed copies are mono, 48 kHz PCM and normalized to the reference loudness.
-- Applied a gentle 75 Hz high-pass to remove low-frequency handling/room rumble and mild adaptive noise reduction. The prayer Girl clips use lighter noise reduction to avoid artifacts.
+- Applied a gentle 75 Hz high-pass to remove low-frequency handling/room rumble and mild adaptive noise reduction to the prayer recordings. The prayer Girl clips use lighter noise reduction to avoid artifacts. The replacement Act 7 pastor introduction was high-pass cleaned and loudness-matched without additional denoising.
 - No speed or pitch changes were made. Peak levels remained safely below clipping after matching.
 - The different rooms and microphones still have distinct natural tone/reverb; processing reduces the mismatch, but cannot make the recordings identical without damaging the voices.
 
@@ -14,7 +14,7 @@ These WAVs are processed playback copies. The uploaded source recordings under `
 
 | Processed copy | Original source | Approx. gain after cleanup |
 | --- | --- | ---: |
-| `act7-pastor-intro.wav` | `Music/我是牧师.mp3` | −1.41 dB |
+| `act7-bmbcc-pastor-intro.wav` | `Music/我是BMBCC牧师.mp3` | −10.32 dB |
 | `act8-invitation.wav` | `Music/我相信耶稣可以帮助你.mp3` | −0.54 dB |
 | `act8-prayer-01-pastor.wav` | `Music/亲爱的天父 - 牧师.mp3` | −2.77 dB |
 | `act8-prayer-01-girl.wav` | `Music/亲爱的天父 - 女孩.mp4` | +12.37 dB |

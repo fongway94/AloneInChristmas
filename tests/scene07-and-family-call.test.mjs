@@ -8,11 +8,11 @@ assert.equal(bench.audio.music.at, 0, 'Scene 7 background music fades in immedia
 assert.equal(bench.audio.music.fadeIn, 3, 'Scene 7 music fades in gently');
 assert.ok(bench.audio.ambience.every(track => track.at === 5), 'Scene 7 ambience still waits five seconds');
 assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328, 22.698], 'the pastor introduction recording plays between the two existing voice clips after the planned pause');
-assert.equal(bench.audio.effects[1].src, 'assets/audio/voice-matched/act7-pastor-intro.wav');
+assert.equal(bench.audio.effects[1].src, 'assets/audio/voice-matched/act7-bmbcc-pastor-intro.wav');
 assert.equal(bench.audio.effects[1].volume, 1, 'the processed pastor introduction plays with the project’s standard track level');
 assert.equal(bench.audio.effects[1].playbackGain, undefined, 'level matching is baked into a derivative, not a second playback gain');
 assert.ok(existsSync(bench.audio.effects[1].src), 'the level-matched pastor introduction is present');
-assert.ok(existsSync('Music/我是牧师.mp3'), 'the uploaded original pastor introduction remains untouched');
+assert.ok(existsSync('Music/我是BMBCC牧师.mp3'), 'the replacement uploaded pastor introduction remains untouched');
 assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
 assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
 assert.equal(bench.dialogues[2].displayAt, 18.328, 'the pastor introduction subtitle starts with its recording');
