@@ -3,15 +3,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { scenes } from '../scenes/index.js';
 
 const bench = scenes.find(scene => scene.id === 'bench-meeting');
-assert.equal(bench.duration, 31, 'leave room for the delayed male2 clip to finish');
+assert.equal(bench.duration, 35.5, 'leave time for the added pastor introduction and delayed male2 clip to finish');
 assert.equal(bench.audio.music.at, 0, 'Scene 7 background music fades in immediately');
 assert.equal(bench.audio.music.fadeIn, 3, 'Scene 7 music fades in gently');
 assert.ok(bench.audio.ambience.every(track => track.at === 5), 'Scene 7 ambience still waits five seconds');
-assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328], 'both voice cues shift by five seconds');
+assert.deepEqual(bench.audio.effects.map(track => track.at), [12, 18.328, 22.698], 'the pastor introduction recording plays between the two existing voice clips after the planned pause');
+assert.equal(bench.audio.effects[1].src, 'Music/我是牧师.mp3');
+assert.equal(bench.audio.effects[1].playbackGain, .56, 'the new pastor introduction is gain-matched against the two existing bench recordings');
+assert.ok(existsSync(bench.audio.effects[1].src), 'the uploaded pastor introduction recording is present');
 assert.equal(bench.dialogues[0].displayAt, 12, 'the boy’s on-screen question aligns with the recorded voice cue');
 assert.equal(bench.dialogues[1].displayAt, 17, 'the girl’s visible response follows the boy’s recorded question');
-assert.equal(bench.dialogues[2].displayAt, 18.328, 'the prayer request stays in the bench scene with the male2 recording');
-assert.equal(bench.dialogues[2].text, '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？');
+assert.equal(bench.dialogues[2].displayAt, 18.328, 'the pastor introduction subtitle starts with its recording');
+assert.equal(bench.dialogues[2].displayUntil, 22.698, 'the pastor introduction subtitle remains while its recording plays');
+assert.equal(bench.dialogues[2].text, '我是牧师。');
+assert.equal(bench.dialogues[3].displayAt, 22.698, 'the prayer request follows the pastor introduction recording');
+assert.equal(bench.dialogues[3].text, '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？');
 const prayer = scenes.find(scene => scene.id === 'prayer');
 const prayerLines = prayer.dialogues.filter(line => line.speaker === '男孩' && line.displayAt != null);
 assert.deepEqual(prayerLines.map(line => [line.displayAt, line.text]), [
@@ -44,8 +50,8 @@ assert.equal(actEight.captionDuration, 8.472, 'the story caption fades out at 52
 const script = readFileSync('SCRIPT.md', 'utf8');
 assert.match(script, /虽然我不知道你经历了什么，但是如果你愿意的话/);
 assert.match(script, /旁白预录：原来，他曾经历痛苦、失落/);
-const male2 = bench.audio.effects[1];
-assert.ok(18.328 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends');
+const male2 = bench.audio.effects[2];
+assert.ok(22.698 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends after the inserted pastor introduction');
 
 const call = scenes.find(scene => scene.id === 'family-call');
 const ring = call.audio.effects.find(track => track.name === '电话铃声');
