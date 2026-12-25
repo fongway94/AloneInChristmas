@@ -53,5 +53,5 @@ assert.equal(prologue.id, 'opening-narration');
 assert.equal(prologue.audio.music, null);
 assert.equal(prologue.audio.effects.length, 1);
 assert.equal(prologue.audio.effects[0].src, 'Music/Prelude.mp4');
-assert.equal(scenes.find(s=>s.id==='prayer').audio.effects.filter(e=>e.kind==='voice').length, 5);
+assert.equal(scenes.find(s=>s.id==='prayer').audio.effects.filter(e=>e.kind==='voice').length, 6);
 console.log('21 个画面音频配置、素材、讯息同步及序幕旁白测试通过。');

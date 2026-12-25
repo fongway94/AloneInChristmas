@@ -21,7 +21,7 @@ assert.equal(bench.dialogues[2].text, '我是 BMBCC 的林牧师。');
 assert.equal(bench.dialogues[3].displayAt, 22.698, 'the prayer request follows the pastor introduction recording');
 assert.equal(bench.dialogues[3].text, '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？');
 const prayer = scenes.find(scene => scene.id === 'prayer');
-const prayerLines = prayer.dialogues.filter(line => line.speaker === '男孩' && line.displayAt != null);
+const prayerLines = prayer.dialogues.filter(line => line.speaker === '男孩' && line.displayAt != null).slice(0, 5);
 assert.deepEqual(prayerLines.map(line => [line.displayAt, line.text]), [
   [4.55, '亲爱的主耶稣，虽然我不知道她经历了什么，但祢都知道。'],
   [12.05, '求祢安慰她受伤的心，擦干她的眼泪。'],
@@ -32,12 +32,18 @@ assert.deepEqual(prayerLines.map(line => [line.displayAt, line.text]), [
 assert.equal(prayerLines.at(-1).displayUntil, 27.875, 'the last prayer sentence fades out at the end of male3 before the late conversation begins');
 assert.ok(!prayer.caption, 'the prayer does not also show as a center-screen paragraph');
 assert.ok(!prayer.dialogues.some(line => line.text.includes('我可以为你祷告吗')), 'the permission question is not duplicated in the next scene');
-assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).slice(-4).map(line => [line.at, line.speaker, line.text]), [
+assert.equal(prayer.duration, 64, 'the extended prayer scene leaves time for the added testimony recording');
+assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).slice(-5).map(line => [line.at, line.speaker, line.text]), [
   [30.875, '女孩', '你为什么要为我祷告？我们又不认识。'],
   [37.12, '男孩', '因为耶稣爱你。'],
   [41.104, '女孩', '耶稣……爱我？'],
-  [47.539, '男孩', '其实我也曾经……经历过很难熬的日子。']
-], 'the late Act Seven conversation, including the boy’s final line, follows the recorded cues');
+  [47.539, '男孩', '其实我也曾经……经历过很难熬的日子。'],
+  [54, '男孩', '后来我在圣诞节认识了耶稣，耶稣祂改变了我的生命']
+], 'the added testimony line follows the boy’s account of his difficult days');
+const testimonyTrack = prayer.audio.effects.at(-1);
+assert.equal(testimonyTrack.src, 'Music/耶稣改变生命.mp3');
+assert.equal(testimonyTrack.at, 54);
+assert.ok(existsSync(testimonyTrack.src), 'the new testimony audio recording is present');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
 assert.match(actEight.description, /^旁白讲述男孩曾经历痛苦、失落/, 'Act Eight retains the revised narration wording');
 assert.equal(actEight.audio.effects[0].src, 'assets/audio/testimony-revised.mp3', 'Act Eight plays the corrected narration recording');
@@ -90,6 +96,8 @@ assert.equal(actEight.dialogues.at(-1).text, '因为耶稣爱你。', 'Act Eight
 assert.equal(actEight.dialogues.at(-1).displayUntil, 144.305, 'the final encouragement ends with the male7 recording');
 const script = readFileSync('SCRIPT.md', 'utf8');
 assert.match(script, /虽然我不知道你经历了什么，但是如果你愿意的话/);
+assert.match(script, /后来我在圣诞节认识了耶稣，耶稣祂改变了我的生命/);
+assert.match(readFileSync('scenes/index.js', 'utf8'), /scene07\.js\?v=act7-testimony-line1/);
 assert.match(script, /旁白预录：原来，他曾经历痛苦、失落/);
 const male2 = bench.audio.effects[2];
 assert.ok(22.698 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends after the inserted pastor introduction');
