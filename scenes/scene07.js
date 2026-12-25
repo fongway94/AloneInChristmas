@@ -16,17 +16,17 @@ export default [
       { at: 18.328, displayAt: 18.328, displayUntil: 22.698, speaker: '男孩', text: '我是 BMBCC 的林牧师。', note: '' },
       { at: 22.698, displayAt: 22.698, speaker: '男孩', text: '虽然我不知道你经历了什么，但是如果你愿意的话，我可以为你祷告吗？', note: '' }
     ] },
-  { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 64, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24,
+  { ...base, id: 'prayer', type: 'room', title: '为她祷告', subtitle: '预录祷告', duration: 62.6, background: 'assets/images/penang-bench-prayer-local.png', warmth: .24,
     audio: { music: null, volume: 1, effects: [
       voice('male3', 3),
       voice('female1', 30.875),
       voice('male4', 37.12),
       voice('female2', 41.104),
       voice('male5', 47.539),
-      { src: 'Music/耶稣改变生命.mp3', at: 54, volume: 1, kind: 'voice' }
+      { src: 'Music/后来我认识了耶稣.mp3', at: 54, volume: 1, kind: 'voice' }
     ] },
     description: '男孩询问是否可以为她祷告；女孩惊讶、犹豫，最后轻轻点头。男孩低头、双手合十，为女孩祷告；之后分享自己认识耶稣、生命改变的经历。',
-    cue: '录音顺序：male3从3秒开始；五句祷告字幕在4.55、12.05、16.5、22.1、24.7秒依次显示于画面下方，并于27.875秒淡出；之后结束3秒后female1，再依序播放male4、female2、male5。male5于47.539秒开始、约53.982秒结束；随后于54秒播放「耶稣改变生命.mp3」，约62秒结束。预留约2秒停留，所有预录对白结束、演员表演完成后再推进。',
+    cue: '录音顺序：male3从3秒开始；五句祷告字幕在4.55、12.05、16.5、22.1、24.7秒依次显示于画面下方，并于27.875秒淡出；之后结束3秒后female1，再依序播放male4、female2、male5。male5于47.539秒开始、约53.982秒结束；随后于54秒播放「后来我认识了耶稣.mp3」，约60.55秒结束；再停留约2秒后推进，所有预录对白结束、演员表演完成后再推进。',
     dialogues: [
       { at: 4.55, displayAt: 4.55, speaker: '男孩', text: '亲爱的主耶稣，虽然我不知道她经历了什么，但祢都知道。', note: '' },
       { at: 12.05, displayAt: 12.05, speaker: '男孩', text: '求祢安慰她受伤的心，擦干她的眼泪。', note: '' },
@@ -38,6 +38,6 @@ export default [
       { at: 37.12, speaker: '男孩', text: '因为耶稣爱你。', note: '' },
       { at: 41.104, speaker: '女孩', text: '耶稣……爱我？', note: '' },
       { at: 47.539, speaker: '男孩', text: '其实我也曾经……经历过很难熬的日子。', note: '' },
-      { at: 54, displayAt: 54, displayUntil: 62, speaker: '男孩', text: '后来我在圣诞节认识了耶稣，耶稣祂改变了我的生命', note: '' }
+      { at: 54, displayAt: 54, displayUntil: 60.552, speaker: '男孩', text: '后来我在圣诞节认识了耶稣，耶稣祂改变了我的生命', note: '' }
     ] }
 ];
