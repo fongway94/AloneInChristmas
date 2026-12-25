@@ -32,7 +32,7 @@ assert.deepEqual(prayerLines.map(line => [line.displayAt, line.text]), [
 assert.equal(prayerLines.at(-1).displayUntil, 27.875, 'the last prayer sentence fades out at the end of male3 before the late conversation begins');
 assert.ok(!prayer.caption, 'the prayer does not also show as a center-screen paragraph');
 assert.ok(!prayer.dialogues.some(line => line.text.includes('我可以为你祷告吗')), 'the permission question is not duplicated in the next scene');
-assert.equal(prayer.duration, 64, 'the extended prayer scene leaves time for the added testimony recording');
+assert.equal(prayer.duration, 62.6, 'the prayer scene leaves two seconds after the replacement testimony recording');
 assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).slice(-5).map(line => [line.at, line.speaker, line.text]), [
   [30.875, '女孩', '你为什么要为我祷告？我们又不认识。'],
   [37.12, '男孩', '因为耶稣爱你。'],
@@ -41,9 +41,10 @@ assert.deepEqual(prayer.dialogues.filter(line => !/^[（(]/.test(line.text)).sli
   [54, '男孩', '后来我在圣诞节认识了耶稣，耶稣祂改变了我的生命']
 ], 'the added testimony line follows the boy’s account of his difficult days');
 const testimonyTrack = prayer.audio.effects.at(-1);
-assert.equal(testimonyTrack.src, 'Music/耶稣改变生命.mp3');
+assert.equal(testimonyTrack.src, 'Music/后来我认识了耶稣.mp3');
 assert.equal(testimonyTrack.at, 54);
-assert.ok(existsSync(testimonyTrack.src), 'the new testimony audio recording is present');
+assert.ok(existsSync(testimonyTrack.src), 'the replacement testimony audio recording is present');
+assert.equal(prayer.dialogues.at(-1).displayUntil, 60.552, 'the subtitle remains through the replacement recording');
 const actEight = scenes.find(scene => scene.id === 'testimony-talk');
 assert.match(actEight.description, /^旁白讲述男孩曾经历痛苦、失落/, 'Act Eight retains the revised narration wording');
 assert.equal(actEight.audio.effects[0].src, 'assets/audio/testimony-revised.mp3', 'Act Eight plays the corrected narration recording');
@@ -97,7 +98,7 @@ assert.equal(actEight.dialogues.at(-1).displayUntil, 144.305, 'the final encoura
 const script = readFileSync('SCRIPT.md', 'utf8');
 assert.match(script, /虽然我不知道你经历了什么，但是如果你愿意的话/);
 assert.match(script, /后来我在圣诞节认识了耶稣，耶稣祂改变了我的生命/);
-assert.match(readFileSync('scenes/index.js', 'utf8'), /scene07\.js\?v=act7-testimony-line1/);
+assert.match(readFileSync('scenes/index.js', 'utf8'), /scene07\.js\?v=act7-testimony-line2/);
 assert.match(script, /旁白预录：原来，他曾经历痛苦、失落/);
 const male2 = bench.audio.effects[2];
 assert.ok(22.698 + 9.877 < bench.duration, 'male2 finishes before Scene 7 ends after the inserted pastor introduction');
