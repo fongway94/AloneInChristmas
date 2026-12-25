@@ -8,6 +8,8 @@ assert.equal(opening.type, 'opening');
 assert.equal(opening.background, '', 'opening uses the black stage background');
 assert.equal(opening.captionAt, 0);
 assert.match(opening.caption, /当大家都在欢庆圣诞时/);
+assert.match(opening.caption, /承受着说不出的苦/);
+assert.doesNotMatch(opening.caption, /说不出口的苦/);
 assert.match(opening.caption, /她……该怎么走下去呢？/);
 assert.equal(opening.audio.music, null, 'opening narration has no background music');
 const [prelude] = opening.audio.effects;
@@ -21,6 +23,6 @@ assert.equal(prelude.volume, 1, 'the complete prelude recording plays at unity g
 assert.equal(prelude.playbackRate, undefined, 'the uploaded recording plays at its natural speed');
 assert.equal(prelude.trimStart, undefined, 'the complete uploaded recording plays from its beginning');
 assert.ok(existsSync(prelude.src));
-assert.match(readFileSync(new URL('../scenes/index.js', import.meta.url), 'utf8'), /prologue\.js\?v=prelude-recording-replace1/, 'the updated prelude module bypasses stale browser cache');
+assert.match(readFileSync(new URL('../scenes/index.js', import.meta.url), 'utf8'), /prologue\.js\?v=prelude-wording2/, 'the updated prelude module bypasses stale browser cache');
 assert.match(opening.cue, /完整录音/);
 console.log('Black prologue and complete uploaded Prelude recording verified.');
